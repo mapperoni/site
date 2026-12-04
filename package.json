@@ -12,27 +12,32 @@
     "format": "biome format --write"
   },
   "dependencies": {
-    "@algolia/autocomplete-core": "^1.19.12",
+    "@algolia/autocomplete-core": "^1.19.13",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
-    "@markdoc/markdoc": "^0.5.10",
+    "@markdoc/markdoc": "^0.7.0",
     "flexsearch": "^0.8.212",
     "js-yaml": "^5.5.0",
-    "next": "^16.4.2",
+    "next": "^16.5.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-highlight-words": "^1.0.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.2",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@biomejs/biome": "^2.6.10",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "babel-plugin-react-compiler": "^1.0.0",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.5"
+    }
   }
 }
