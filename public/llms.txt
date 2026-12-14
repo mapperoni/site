@@ -1,0 +1,35 @@
+# Mapperoni
+
+> Mapperoni is a browser-based survey builder for public participation, urban planning, and research. Surveys can include a collaborative map where people drop pins and answer questions about each place.
+
+A project is a shareable survey. A map layer groups pins with the same set of questions. One survey response can include multiple pins across layers.
+
+## Get started
+
+- [Product overview and FAQs](https://www.mapperoni.com/)
+- [Create and publish a map survey](https://www.mapperoni.com/docs/quickstart)
+- [Try the public demo](https://app.mapperoni.com/t/official/p/demo)
+- [Current plans, survey start limits, and storage](https://www.mapperoni.com/docs/pricing)
+- [How 436 residents mapped summer hot spots in Hrastnik](https://www.mapperoni.com/blog/hrastnik-heat-mapping-case-study)
+
+## Design and share a survey
+
+- [Configure maps, layers, pin visibility, and follow-up questions](https://www.mapperoni.com/docs/maps)
+- [Show or hide pages based on earlier answers](https://www.mapperoni.com/docs/conditional-questions)
+- [Collect photos and files and control access to uploads](https://www.mapperoni.com/docs/uploads)
+- [Control who can view a survey, respond, or edit a submission](https://www.mapperoni.com/docs/sharing-and-privacy)
+- [Invite collaborators and assign team roles](https://www.mapperoni.com/docs/teams-and-roles)
+
+## Work with data
+
+- [Review responses and individual map features](https://www.mapperoni.com/docs/manage-data)
+- [Export CSV files with GeoJSON geometry and link pins to survey responses](https://www.mapperoni.com/docs/export-data)
+- [Free standalone mapping tools that run in the browser without an account](https://www.mapperoni.com/tools)
+
+## Hosting and support
+
+- [Custom domains and self-hosted deployments](https://www.mapperoni.com/docs/deployments)
+- [Privacy and data policy](https://www.mapperoni.com/privacy)
+- [Data processing addendum](https://www.mapperoni.com/dpa)
+- [Subprocessors](https://www.mapperoni.com/subprocessors)
+- [Contact the Mapperoni team](https://www.mapperoni.com/contact)

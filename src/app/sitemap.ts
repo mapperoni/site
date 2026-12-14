@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { slugs } from "@/app/tools/_lib/catalog";
 import { getBlogPosts } from "@/lib/blog";
 import { getContentRoutes } from "@/lib/content-pages";
 
@@ -12,6 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   return [
+    { url: `${baseUrl}/tools` },
+    ...slugs.map((slug) => ({ url: `${baseUrl}/tools/${slug}` })),
     ...routes.map(({ pathname }) => ({
       url: new URL(pathname, baseUrl).href,
     })),

@@ -46,8 +46,10 @@ Each map-layer CSV also includes:
 
 - Open `form_responses.csv` in Excel, LibreOffice Calc, or Google Sheets to filter responses, calculate totals, create charts, or clean data for reporting.
 - Import a point-layer CSV into QGIS or another GIS application using `longitude` as the X coordinate and `latitude` as the Y coordinate.
-- Use `geometry_geojson` when working with line or polygon layers, or when a GIS or data-processing tool needs the complete geometry.
-- Join a map-layer CSV to `form_responses.csv` using `submission_id` when you need respondent-level answers alongside mapped features.
+- [Convert a map-layer CSV to GeoJSON](/tools/csv-to-geojson) using the `geometry_geojson` column to keep the complete geometry.
+- [Join a map-layer CSV to `form_responses.csv`](/tools/join-csv-files) using `submission_id` when you need respondent-level answers alongside mapped features. Use the map layer as the first table and form responses as the lookup table.
 - Use `field_legend.csv` to interpret columns when preparing a repeatable analysis or sharing the export with someone who did not build the survey.
+
+In a project like [Hrastnik’s heat mapping survey](/blog/hrastnik-heat-mapping-case-study), you could plot the coordinates to find clusters of hot spots and read what residents said about each place.
 
 Exports can contain personal or sensitive information collected by your project. Store and share the ZIP and extracted CSV files according to your organization's privacy and retention requirements.

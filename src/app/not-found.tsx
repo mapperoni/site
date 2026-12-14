@@ -1,9 +1,10 @@
-import Link from "next/link";
+import { Logo } from "@/components/Logo";
 
 export default function NotFound() {
   return (
-    <div className="max-w-2xl min-w-0 flex-auto px-4 py-16 lg:max-w-none lg:pr-0 lg:pl-8 xl:px-16">
+    <main className="flex-auto px-4 py-16">
       <div className="flex h-full flex-col items-center justify-center text-center">
+        <Logo className="mb-8 h-8 w-auto" />
         <p className="font-display text-sm font-medium text-slate-900 dark:text-white">
           404
         </p>
@@ -13,13 +14,13 @@ export default function NotFound() {
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
           Sorry, we couldn’t find the page you’re looking for.
         </p>
-        <Link
+        <a
           href="/"
           className="mt-8 text-sm font-medium text-slate-900 dark:text-white"
         >
           Go back home
-        </Link>
+        </a>
       </div>
-    </div>
+    </main>
   );
 }

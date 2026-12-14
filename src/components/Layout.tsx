@@ -1,9 +1,10 @@
-import { RssIcon } from "@heroicons/react/24/outline";
+import { RssIcon, WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { Logo } from "@/components/Logo";
 import { MobileNavigation } from "@/components/MobileNavigation";
 import { Search } from "@/components/Search";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 
 function Header() {
   return (
@@ -21,6 +22,13 @@ function Header() {
           <Search />
         </div>
         <div className="relative flex items-center justify-end gap-5 md:grow">
+          {/* A new document keeps analytics from the last page out of the tools. */}
+          <a
+            href="/tools"
+            className="hidden items-center gap-1 text-sm font-bold text-slate-600 hover:text-sky-600 lg:flex"
+          >
+            <WrenchScrewdriverIcon className="size-4" /> Free tools
+          </a>
           <Link
             href="/blog"
             className="hidden text-sm font-bold text-slate-600 hover:text-sky-600 sm:flex gap-1 items-center"
@@ -41,6 +49,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="flex w-full flex-col">
       <Header />
       <main>{children}</main>
+      <SiteAnalytics />
     </div>
   );
 }

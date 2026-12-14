@@ -1,0 +1,629 @@
+"use client";
+
+import {
+  ArrowDownTrayIcon,
+  ArrowsPointingInIcon,
+  ArrowsPointingOutIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
+  ViewfinderCircleIcon,
+} from "@heroicons/react/20/solid";
+import type { FeatureCollection, Geometry, MultiLineString } from "geojson";
+import mapboxgl from "mapbox-gl";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { Topology } from "topojson-specification";
+import countries from "world-atlas/countries-110m.json";
+import {
+  bareGeometry,
+  type Collection,
+  cameraExtent,
+  extent,
+} from "../_lib/geojson";
+import { countryOutlines } from "../_lib/outlines";
+import { CopyButton, downloadBlob } from "./Actions";
+import { ExtentDiagram } from "./ExtentDiagram";
+import { useHistory } from "./History";
+
+import "mapbox-gl/dist/mapbox-gl.css";
+
+// Small local GeoJSON sources do not need a worker per CPU core.
+mapboxgl.workerCount = Math.min(mapboxgl.workerCount, 2);
+const world = countryOutlines(countries as unknown as Topology);
+const interactiveLayers = ["points", "paths", "edges", "areas"];
+const selected: mapboxgl.Expression = [
+  "boolean",
+  ["feature-state", "selected"],
+  false,
+];
+
+function shapesFor(data: Collection) {
+  // Only coordinates and a local row number enter Mapbox's source and worker.
+  const shapes: FeatureCollection<Geometry> = {
+    type: "FeatureCollection",
+    features: [],
+  };
+  data.features.forEach((row, id) => {
+    const geometry = bareGeometry(row.geometry);
+    if (geometry)
+      shapes.features.push({ type: "Feature", id, geometry, properties: {} });
+  });
+  return shapes;
+}
+
+const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
+
+function localStyle(): mapboxgl.Style {
+  return {
+    version: 8,
+    sources: {
+      world: { type: "geojson", data: world, maxzoom: 4 },
+      grid: {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
+      shapes: { type: "geojson", data: empty, maxzoom: 21 },
+      original: { type: "geojson", data: empty, maxzoom: 21 },
+    },
+    layers: [
+      {
+        id: "background",
+        type: "background",
+        paint: { "background-color": "#e0eff7" },
+      },
+      {
+        id: "land",
+        type: "fill",
+        source: "world",
+        paint: { "fill-color": "#f8faf7" },
+      },
+      {
+        id: "boundaries",
+        type: "line",
+        source: "world",
+        paint: { "line-color": "#bacbce", "line-width": 0.8 },
+      },
+      {
+        id: "graticule",
+        type: "line",
+        source: "grid",
+        paint: {
+          "line-color": "#86a3ae",
+          "line-width": 0.7,
+          "line-opacity": 0.32,
+        },
+      },
+      {
+        id: "areas",
+        type: "fill",
+        source: "shapes",
+        filter: ["==", "$type", "Polygon"],
+        paint: {
+          "fill-color": ["case", selected, "#7c3aed", "#10b981"],
+          "fill-opacity": ["case", selected, 0.4, 0.27],
+        },
+      },
+      {
+        id: "original-outline",
+        type: "line",
+        source: "original",
+        filter: ["!=", "$type", "Point"],
+        paint: {
+          "line-color": "#7c3aed",
+          "line-width": 2.5,
+          "line-dasharray": [3, 1.5],
+        },
+      },
+      {
+        id: "edges",
+        type: "line",
+        source: "shapes",
+        filter: ["==", "$type", "Polygon"],
+        paint: {
+          "line-color": ["case", selected, "#6d28d9", "#047857"],
+          "line-width": ["case", selected, 3, 2],
+        },
+      },
+      {
+        id: "paths",
+        type: "line",
+        source: "shapes",
+        filter: ["==", "$type", "LineString"],
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": ["case", selected, "#6d28d9", "#0369a1"],
+          "line-width": ["case", selected, 5, 3.5],
+        },
+      },
+      {
+        id: "points",
+        type: "circle",
+        source: "shapes",
+        filter: ["==", "$type", "Point"],
+        paint: {
+          "circle-color": ["case", selected, "#6d28d9", "#dc4d24"],
+          "circle-radius": ["case", selected, 9, 6],
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2,
+        },
+      },
+      {
+        id: "original-points",
+        type: "circle",
+        source: "original",
+        filter: ["==", "$type", "Point"],
+        paint: {
+          "circle-color": "#7c3aed",
+          "circle-radius": 4.5,
+          "circle-stroke-color": "#fff",
+          "circle-stroke-width": 1.5,
+        },
+      },
+    ],
+  };
+}
+
+// A sparse local coordinate grid gives context even at street-level zooms,
+// where the bundled outlines contain little detail.
+function updateGrid(map: mapboxgl.Map) {
+  const bounds = map.getBounds();
+  const lines: MultiLineString = { type: "MultiLineString", coordinates: [] };
+  const west = bounds.getWest();
+  const east = bounds.getEast();
+  const south = Math.max(-85.0511, bounds.getSouth());
+  const north = Math.min(85.0511, bounds.getNorth());
+  const interval = Math.max(Math.min(east - west, 360), north - south) / 7;
+  if (interval <= 0) return;
+  const base = 10 ** Math.floor(Math.log10(interval));
+  const step = (interval / base < 2 ? 2 : interval / base < 5 ? 5 : 10) * base;
+  // Draw each visible side of the date line within the GeoJSON longitude range.
+  for (const shift of [0, -360, 360]) {
+    const left = Math.max(-180, west + shift);
+    const right = Math.min(180, east + shift);
+    if (left >= right) continue;
+    for (let x = Math.ceil(left / step) * step; x < right; x += step)
+      lines.coordinates.push([
+        [x, south],
+        [x, north],
+      ]);
+    for (let y = Math.ceil(south / step) * step; y < north; y += step)
+      lines.coordinates.push([
+        [left, y],
+        [right, y],
+      ]);
+  }
+  (map.getSource("grid") as mapboxgl.GeoJSONSource).setData({
+    type: "Feature",
+    properties: {},
+    geometry: lines,
+  });
+}
+
+function fit(map: mapboxgl.Map, data: Collection, focus = false) {
+  const box = cameraExtent(data);
+  if (!box.count) return;
+  map.setRenderWorldCopies(box.east > 180 || box.west === 180);
+  const north = Math.max(-85.0511, Math.min(85.0511, box.north));
+  const south = Math.max(-85.0511, Math.min(85.0511, box.south));
+  if (box.east === box.west && north === south) {
+    map.jumpTo({
+      center: [box.west, north],
+      zoom: focus ? Math.max(14, map.getZoom()) : 12,
+    });
+  } else {
+    map.fitBounds(
+      [
+        [box.west, south],
+        [box.east, north],
+      ],
+      {
+        padding: { top: 64, bottom: 64, left: 32, right: 32 },
+        maxZoom: 22,
+        duration: 0,
+      },
+    );
+  }
+}
+
+export type Selection = { index: number; zoom: boolean };
+
+type MapProps = {
+  data: Collection;
+  originals?: Geometry[];
+  children?: ReactNode;
+  selection?: Selection;
+  onPick?: (index?: number) => void;
+};
+
+export default function MapCanvas(props: MapProps) {
+  const [failed, setFailed] = useState(false);
+  const unavailable = useCallback(() => setFailed(true), []);
+  const box = useMemo(() => extent(props.data), [props.data]);
+  const limit = 85.05112878;
+  const beyond = box.south > limit || box.north < -limit;
+  const clipped = box.south < -limit || box.north > limit;
+  if (failed || beyond)
+    return (
+      <div className="bg-slate-50 p-4 text-sm text-slate-700">
+        <p role="status" className="text-center">
+          {beyond
+            ? "This area is outside the map’s latitude range of ±85.05°."
+            : "The interactive map needs WebGL."}{" "}
+          {props.onPick
+            ? "Select a row in the table to inspect its details."
+            : "You can still copy or download the result."}
+        </p>
+        <ExtentDiagram box={box} />
+        <div className="[&>aside]:static [&>aside]:w-full [&>aside]:max-h-64 [&>aside]:shadow-none">
+          {props.children}
+        </div>
+      </div>
+    );
+  return (
+    <>
+      <InteractiveMap {...props} unavailable={unavailable} />
+      {clipped && (
+        <p className="border-t border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
+          The map stops at ±85.05° latitude. The GeoJSON includes all
+          coordinates.
+        </p>
+      )}
+      {props.originals && (
+        <p className="border-t border-slate-200 px-4 py-3 text-xs leading-5 text-slate-600">
+          {props.data.features[0].geometry?.type === "Point"
+            ? "The extent is one point."
+            : props.data.features[0].geometry?.type === "LineString"
+              ? "The extent is a line because all positions share an axis."
+              : "The green rectangle marks the bounding box."}{" "}
+          Source shapes appear in purple. The GeoJSON contains only the extent.
+        </p>
+      )}
+    </>
+  );
+}
+
+function InteractiveMap({
+  data,
+  selection,
+  onPick,
+  originals,
+  children,
+  unavailable,
+}: MapProps & { unavailable: () => void }) {
+  const { save } = useHistory();
+  const stage = useRef<HTMLDivElement>(null);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(true);
+  const instance = useRef<mapboxgl.Map | null>(null);
+  // An effect can reconnect with the previous render's state. Apply changes
+  // only to the current instance after its own style has loaded.
+  const [readyMap, setReadyMap] = useState<mapboxgl.Map | null>(null);
+  const [exportError, setExportError] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  const [center, setCenter] = useState("");
+
+  useEffect(() => {
+    const frame = stage.current;
+    if (!expanded || !frame) return;
+    // Keep the same WebGL context and camera when enlarging the workspace.
+    // Isolate it for keyboard users as well as pointer users.
+    const hidden: HTMLElement[] = [];
+    for (
+      let node: HTMLElement = frame;
+      node.parentElement && node !== document.body;
+      node = node.parentElement
+    ) {
+      for (const sibling of node.parentElement.children) {
+        if (
+          sibling instanceof HTMLElement &&
+          sibling !== node &&
+          !sibling.inert
+        ) {
+          sibling.inert = true;
+          hidden.push(sibling);
+        }
+      }
+    }
+    function onEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setExpanded(false);
+    }
+    window.addEventListener("keydown", onEscape);
+    const button = expandButton.current;
+    button?.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener("keydown", onEscape);
+      for (const el of hidden) el.inert = false;
+      button?.focus({ preventScroll: true });
+    };
+  }, [expanded]);
+
+  useEffect(() => {
+    const container = host.current;
+    if (!container) return;
+    setReadyMap(null);
+    setDrawn(false);
+    let map: mapboxgl.Map;
+    try {
+      if (!mapboxgl.supported()) return unavailable();
+      map = new mapboxgl.Map({
+        container,
+        style: localStyle(),
+        attributionControl: false,
+        preserveDrawingBuffer: true,
+        renderWorldCopies: false,
+        dragRotate: false,
+        touchPitch: false,
+        scrollZoom: false,
+        antialias: true,
+      });
+    } catch {
+      return unavailable();
+    }
+    instance.current = map;
+    map.touchZoomRotate.disableRotation();
+    map.addControl(new mapboxgl.ScaleControl({ maxWidth: 74 }), "bottom-left");
+    map.once("error", unavailable);
+    map.once("webglcontextlost", unavailable);
+    const timer = window.setTimeout(unavailable, 20_000);
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(container);
+
+    map.once("load", () => {
+      if (instance.current !== map) return;
+      function updateViewport() {
+        const { lat, lng } = map.getCenter().wrap();
+        setCenter(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+        updateGrid(map);
+      }
+      updateViewport();
+      map.on("moveend", updateViewport);
+      function hit(point: mapboxgl.Point) {
+        return map.queryRenderedFeatures(
+          [
+            [point.x - 4, point.y - 4],
+            [point.x + 4, point.y + 4],
+          ],
+          { layers: interactiveLayers },
+        )[0]?.id;
+      }
+      if (onPick) {
+        map.on("mousemove", (e) => {
+          map.getCanvas().style.cursor = hit(e.point) == null ? "" : "pointer";
+        });
+        map.on("click", (e) => {
+          const id = hit(e.point);
+          onPick(typeof id === "number" ? id : undefined);
+        });
+      }
+      window.clearTimeout(timer);
+      setReadyMap(map);
+    });
+
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      instance.current = null;
+      // Mapbox deliberately loses the old context during remove(). Its
+      // asynchronous event must not hide a replacement map.
+      map.off("webglcontextlost", unavailable);
+      map.off("error", unavailable);
+      map.remove();
+    };
+  }, [onPick, unavailable]);
+
+  useEffect(() => {
+    const map = readyMap;
+    if (!map || map !== instance.current) return;
+    setDrawn(false);
+    map.removeFeatureState({ source: "shapes" });
+    (map.getSource("shapes") as mapboxgl.GeoJSONSource).setData(
+      shapesFor(data),
+    );
+    fit(map, data);
+    // Source tiling runs in a worker. Wait for its first complete render
+    // before allowing the user to save an image of this dataset.
+    function rendered() {
+      setDrawn(true);
+    }
+    map.once("idle", rendered);
+    return () => {
+      map.off("idle", rendered);
+    };
+  }, [data, readyMap]);
+
+  useEffect(() => {
+    const map = readyMap;
+    if (!map || map !== instance.current) return;
+    (map.getSource("original") as mapboxgl.GeoJSONSource).setData(
+      originals?.length
+        ? {
+            type: "Feature",
+            properties: {},
+            geometry: { type: "GeometryCollection", geometries: originals },
+          }
+        : empty,
+    );
+  }, [originals, readyMap]);
+
+  useEffect(() => {
+    const map = readyMap;
+    if (!map || map !== instance.current) return;
+    for (const layer of ["original-outline", "original-points"])
+      map.setLayoutProperty(
+        layer,
+        "visibility",
+        showOriginal ? "visible" : "none",
+      );
+  }, [showOriginal, readyMap]);
+
+  useEffect(() => {
+    const map = readyMap;
+    if (!map || map !== instance.current) return;
+    if (expanded) map.scrollZoom.enable();
+    else map.scrollZoom.disable();
+  }, [expanded, readyMap]);
+
+  useEffect(() => {
+    const map = readyMap;
+    if (!map || map !== instance.current || !selection) return;
+    const feature = data.features[selection.index];
+    if (!feature?.geometry) return;
+    const target = { source: "shapes", id: selection.index };
+    map.setFeatureState(target, { selected: true });
+    if (selection.zoom)
+      fit(map, { type: "FeatureCollection", features: [feature] }, true);
+    return () => {
+      if (instance.current === map) map.removeFeatureState(target, "selected");
+    };
+  }, [selection, readyMap, data]);
+
+  function download() {
+    const map = readyMap;
+    if (!map || map !== instance.current) return;
+    setExportError(false);
+    map.getCanvas().toBlob((blob) => {
+      if (!blob) return setExportError(true);
+      downloadBlob(blob, "map.png");
+      save(blob, "map.png");
+    });
+  }
+
+  return (
+    <div
+      ref={stage}
+      data-expanded={expanded || undefined}
+      className="map-stage group/map min-w-0 text-sm text-slate-700"
+    >
+      <div className="map-surface relative bg-slate-100">
+        <div ref={host} className="size-full" />
+        {readyMap ? (
+          <>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 28 28"
+              className="pointer-events-none absolute top-1/2 left-1/2 size-7 -translate-1/2 opacity-0 drop-shadow-[0_0_1px_white] group-focus-within/map:opacity-100 group-hover/map:opacity-100 group-active/map:opacity-100"
+            >
+              <path
+                d="M14 0v8m0 12v8M0 14h8m12 0h8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+            </svg>
+            <div className="absolute top-3 left-2 flex gap-1.5 sm:left-3 sm:gap-2">
+              <button
+                type="button"
+                className="btn btn-sm bg-white"
+                onClick={() => {
+                  fit(readyMap, data);
+                }}
+              >
+                <ViewfinderCircleIcon className="hidden size-4 min-[360px]:block" />
+                Fit all
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm bg-white"
+                disabled={!drawn}
+                onClick={download}
+              >
+                <ArrowDownTrayIcon className="hidden size-4 min-[360px]:block" />
+                Save PNG
+              </button>
+            </div>
+            <div className="absolute top-3 right-2 flex flex-col items-end gap-2 sm:right-3">
+              <button
+                type="button"
+                ref={expandButton}
+                aria-label={expanded ? "Exit expanded map" : "Expand map"}
+                title={expanded ? "Exit expanded map (Esc)" : "Expand map"}
+                className="btn btn-sm bg-white max-sm:btn-square"
+                onClick={() => setExpanded(!expanded)}
+              >
+                {expanded ? (
+                  <ArrowsPointingInIcon className="size-4" />
+                ) : (
+                  <ArrowsPointingOutIcon className="size-4" />
+                )}
+                <span className="hidden sm:block">
+                  {expanded ? "Exit" : "Expand"}
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom in"
+                className="btn btn-square bg-white"
+                onClick={() => readyMap.zoomIn({ duration: 0 })}
+              >
+                <MagnifyingGlassPlusIcon className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom out"
+                className="btn btn-square bg-white"
+                onClick={() => readyMap.zoomOut({ duration: 0 })}
+              >
+                <MagnifyingGlassMinusIcon className="size-5" />
+              </button>
+            </div>
+            <p className="pointer-events-none absolute right-2 bottom-2 rounded bg-white/85 px-1.5 py-0.5 text-[0.6875rem] text-slate-600 sm:text-xs">
+              Mapbox GL · Natural Earth
+            </p>
+            {children}
+            {exportError && (
+              <p
+                role="alert"
+                className="absolute top-16 left-3 rounded bg-white p-2 text-sm text-red-800"
+              >
+                Your browser could not save the map.
+              </p>
+            )}
+          </>
+        ) : (
+          <div
+            role="status"
+            className="absolute inset-0 grid place-items-center bg-slate-50 p-5 text-center text-sm text-slate-600"
+          >
+            Drawing your map…
+          </div>
+        )}
+      </div>
+      {readyMap && (
+        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-slate-200 bg-white px-3 py-2 sm:px-4">
+          {originals?.length ? (
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-violet-800">
+              <input
+                type="checkbox"
+                className="checkbox checkbox-sm"
+                checked={showOriginal}
+                onChange={(e) => setShowOriginal(e.target.checked)}
+              />
+              Show source shapes
+            </label>
+          ) : null}
+          <fieldset
+            aria-label="Map center"
+            className="flex min-w-0 flex-1 basis-64 items-center justify-between gap-1.5 text-xs sm:justify-end sm:gap-4"
+          >
+            <div className="min-w-0">
+              <p className="font-medium text-slate-600">
+                Map center · Lat, lon
+              </p>
+              <p className="select-all text-slate-900 tabular-nums sm:text-sm">
+                {center}
+              </p>
+            </div>
+            <CopyButton key={center} text={center} />
+          </fieldset>
+        </div>
+      )}
+    </div>
+  );
+}

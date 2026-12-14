@@ -1,6 +1,7 @@
 import { Callout } from "@/components/Callout";
 import { NextImage } from "@/components/NextImage";
 import { PricingTier, PricingTiers } from "@/components/PricingTiers";
+import { Profile } from "@/components/Profile";
 import { QuickLink, QuickLinks } from "@/components/QuickLinks";
 
 const tags = {
@@ -42,6 +43,14 @@ const tags = {
   },
   "quick-links": {
     render: QuickLinks,
+  },
+  profile: {
+    render: Profile,
+    attributes: {
+      src: { type: String, required: true },
+      imageTransform: { type: String },
+      href: { type: String, required: true },
+    },
   },
   "quick-link": {
     selfClosing: true,

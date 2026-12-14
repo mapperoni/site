@@ -5,6 +5,24 @@ description: Learn about Mapperoni's independent team, mission, values, and appr
 
 Mapperoni is a product owned and operated by Canvis Software LLC, an independently founder-owned software company based in California.
 
+## Our team
+
+{% quick-links %}
+
+{% profile src="/images/team/brendan.jpg" imageTransform="translate(-6%, -29%) scale(2.6)" href="https://www.linkedin.com/in/brendanmc6/" %}
+**Brendan McGill**
+
+Founder
+{% /profile %}
+
+{% profile src="/images/team/damien.jpeg" href="https://www.linkedin.com/in/damienschuster/" %}
+**Damien Schuster**
+
+Director of Business Development
+{% /profile %}
+
+{% /quick-links %}
+
 ## Mission & Vision
 
 Our goals:

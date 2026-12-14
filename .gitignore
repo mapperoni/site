@@ -42,3 +42,4 @@ next-env.d.ts
 
 # generated files
 /.generated
+/public/tools/notices.txt

@@ -1,0 +1,545 @@
+// Keep editorial content in server components. Only the active tool's controls
+// and the directory's short search strings need to reach the client.
+export const groups = {
+  convert: "Convert files",
+  prepare: "Inspect & edit",
+  measure: "Measure & analyze",
+  coordinates: "Coordinates & maps",
+  surveys: "Plan a survey",
+};
+export type Group = keyof typeof groups;
+
+type Guide = {
+  name: string;
+  description: string;
+  group: Group;
+  keywords?: string;
+  action?: string;
+  how: string;
+  question: string;
+  answer: string;
+  related: string[];
+};
+
+export const catalog = {
+  "csv-to-geojson": {
+    name: "CSV to GeoJSON converter",
+    description:
+      "Turn spreadsheet rows into map features using latitude and longitude columns or an existing GeoJSON geometry column.",
+    group: "convert",
+    keywords: "excel table tsv lat lon lng x y pins",
+    action: "Convert to GeoJSON",
+    how: "Export a sheet as UTF-8 CSV. Check the column names detected from the first row, or select your own. Keep coordinates in decimal degrees. Each remaining column becomes a property, so identifiers such as 0012 keep their leading zeros.",
+    question: "Can I convert a Mapperoni export?",
+    answer:
+      "Yes. Unzip the export and choose a map_layer CSV. Its geometry_geojson column holds the complete shape for each row. You can also convert ordinary spreadsheets with separate longitude and latitude columns.",
+    related: ["geojson-to-csv", "bulk-coordinate-converter", "join-csv-files"],
+  },
+  "geojson-to-csv": {
+    name: "GeoJSON to CSV converter",
+    description:
+      "Open map features in Excel or Sheets with one row per feature, separate point coordinates and a column for the full geometry.",
+    group: "convert",
+    keywords: "attribute table spreadsheet excel properties lat lon",
+    action: "Convert to CSV",
+    how: "Paste a geometry, Feature or FeatureCollection. The converter combines property names across features and writes nested values as JSON. Point features also get longitude and latitude columns.",
+    question: "What happens to lines and polygons?",
+    answer:
+      "Each shape stays in one geometry_geojson cell. Its longitude and latitude cells stay empty because a single position cannot represent the whole shape. Choose that geometry column when converting back to GeoJSON.",
+    related: ["csv-to-geojson", "geojson-to-wkt", "geojson-property-editor"],
+  },
+  "csv-to-kml": {
+    name: "CSV to KML converter",
+    description:
+      "Make Google Earth placemarks from a CSV or spreadsheet. Choose coordinates and a label column, then download a KML file.",
+    group: "convert",
+    keywords:
+      "tsv excel google sheets points markers map locations pins latitude longitude",
+    action: "Create KML",
+    how: "Save the sheet as a UTF-8 CSV. Choose your latitude and longitude columns in decimal degrees, then choose a field such as a site name for the placemark label. Open the KML in Google Earth and check a familiar location.",
+    question: "What if I only have street addresses?",
+    answer:
+      "This converter uses coordinates. It doesn’t send addresses to a geocoding service. Add a latitude and longitude for each row, or choose a column containing complete GeoJSON geometries.",
+    related: ["kml-to-csv", "csv-to-geojson", "bulk-coordinate-converter"],
+  },
+  "kml-to-csv": {
+    name: "KML to CSV converter",
+    description:
+      "Extract placemarks, coordinates and attributes from a Google Earth KML or KMZ file into a spreadsheet-ready CSV.",
+    group: "convert",
+    keywords:
+      "excel google sheets zip placemarks latitude longitude points lines polygon table",
+    action: "Convert to CSV",
+    how: "Choose a KML or KMZ file or paste KML text. Check the row count and download the CSV. Each feature gets its own row, so multiple locations can share the same name.",
+    question: "Where are the coordinates of a line or polygon?",
+    answer:
+      "The latitude and longitude columns are for single points. The geometry_geojson column stores the full shape for each feature, including every vertex in a line or polygon.",
+    related: ["csv-to-kml", "kml-to-geojson", "geojson-to-csv"],
+  },
+  "bulk-coordinate-converter": {
+    name: "Bulk coordinate converter for CSV",
+    description:
+      "Convert a spreadsheet of locations between decimal degrees, DMS, UTM and Web Mercator. Download the original rows with new coordinate columns.",
+    group: "convert",
+    keywords:
+      "batch latitude longitude easting northing grid excel utm csv epsg 4326 3857 degrees minutes seconds",
+    action: "Convert coordinates",
+    how: "Choose a CSV with up to 50,000 rows, select the source format and check the columns. For WGS 84 UTM, enter a zone such as 10N or use separate zone and hemisphere columns. N and S stand for hemispheres. The output includes latitude_dd and longitude_dd for mapping.",
+    question: "Why are some UTM or Web Mercator columns blank?",
+    answer:
+      "UTM covers 80° S to 84° N. Standard Web Mercator tiles reach about 85.05° north and south. If a point falls outside a grid, it keeps its decimal and DMS values in the output.",
+    related: ["coordinate-converter", "csv-to-geojson", "csv-to-kml"],
+  },
+  "kml-to-geojson": {
+    name: "KML to GeoJSON converter",
+    description:
+      "Convert Google Earth KML or KMZ placemarks, paths and boundaries into a GeoJSON file for GIS software.",
+    group: "convert",
+    keywords: "google earth kmz zip polygons",
+    action: "Convert to GeoJSON",
+    how: "Open a KML file or its compressed KMZ archive. Check the placemarks and attributes before downloading the result. Use the geometry viewer to spot a misplaced boundary or pin.",
+    question: "Will the converter fetch linked files?",
+    answer:
+      "No. Conversion uses only the document you provide. Network links and external images stay unloaded. A GeoJSON layer describes features and cannot reproduce a Google Earth tour or a 3D scene.",
+    related: ["geojson-to-kml", "kml-to-csv", "shapefile-to-geojson"],
+  },
+  "geojson-to-kml": {
+    name: "GeoJSON to KML converter",
+    description:
+      "Create a KML file of placemarks, routes and areas that you can open in Google Earth.",
+    group: "convert",
+    keywords: "google earth placemarks",
+    action: "Convert to KML",
+    how: "Use longitude and latitude in WGS 84. Give features a name property to label them in Google Earth, then convert and open the downloaded KML.",
+    question: "How are feature attributes saved?",
+    answer:
+      "KML uses text for extended data. Numbers and structured values may come back as strings if you convert the KML again. Keep the original GeoJSON when the exact data types matter.",
+    related: ["kml-to-geojson", "geojson-to-gpx", "geojson-property-editor"],
+  },
+  "shapefile-to-geojson": {
+    name: "Shapefile to GeoJSON converter",
+    description:
+      "Read a zipped Esri Shapefile and convert its shapes and attributes to GeoJSON in WGS 84.",
+    group: "convert",
+    keywords: "shp prj dbf shx zip esri arcgis qgis",
+    action: "Convert Shapefile",
+    how: "Place a single .shp and its matching .dbf, .prj, .shx and .cpg files in a ZIP. Use the same base name for each part. The projection file helps convert coordinates from a local grid to longitude and latitude.",
+    question: "Why does my Shapefile need companion files?",
+    answer:
+      "The .shp holds shapes, the .dbf contains attributes, the .prj describes coordinates and the .cpg identifies the text encoding. Without a .prj, only supply data you know is already in WGS 84 degrees.",
+    related: ["geojson-to-shapefile", "geojson-simplifier", "geojson-viewer"],
+  },
+  "geojson-to-shapefile": {
+    name: "GeoJSON to Shapefile converter",
+    description:
+      "Download an Esri Shapefile ZIP with shapes, a shape index, a UTF-8 attribute table and WGS 84 projection files for QGIS or ArcGIS.",
+    group: "convert",
+    keywords: "export shp dbf shx prj cpg zip arcgis esri qgis dbf dbase",
+    action: "Create Shapefile",
+    how: "Choose a 2D GeoJSON layer of points, lines or polygons. Each Shapefile holds one geometry family, so export a separate file for each. Unzip the result and keep the .shp, .shx, .dbf, .prj and .cpg files together.",
+    question: "What happens to long property names?",
+    answer:
+      "Shapefile column names are limited to ten characters. Check the field mapping before downloading. When names change, the ZIP includes a copy of the mapping in fields.txt. If a value is too long to fit in the table, shorten it or remove that field and try again.",
+    related: [
+      "shapefile-to-geojson",
+      "geojson-property-editor",
+      "geojson-validator",
+    ],
+  },
+  "gpx-to-geojson": {
+    name: "GPX to GeoJSON converter",
+    description:
+      "Turn GPS tracks, routes and waypoints into GeoJSON features for a map or spatial analysis.",
+    group: "convert",
+    keywords: "gps walking hiking garmin strava elevation",
+    action: "Convert to GeoJSON",
+    how: "Choose a GPX file from a GPS device or activity app. Recorded points along a track form a line, and individual waypoints become point features. Inspect the result before sharing a route.",
+    question: "Does a track reveal where I live?",
+    answer:
+      "A route may contain your first and last positions, times, and other identifying details. Removing properties alone leaves the shape intact. Review the coordinates before sharing a file.",
+    related: ["geojson-to-gpx", "tcx-to-geojson", "geojson-measurements"],
+  },
+  "geojson-to-gpx": {
+    name: "GeoJSON to GPX converter",
+    description:
+      "Save points as waypoints and lines as GPS tracks in a GPX file for navigation apps and handheld devices.",
+    group: "convert",
+    keywords: "gps garmin hiking trail waypoint",
+    action: "Convert to GPX",
+    how: "Choose GeoJSON with point or line features. Use the name property for readable labels and the third coordinate for elevation in meters. Review the GPX before importing it on your device.",
+    question: "Can GPX store a polygon?",
+    answer:
+      "GPX has no area feature. This tool reports polygons so you can remove them or explicitly turn the outlines into line features before converting. Keep a copy of the GeoJSON for the original attributes.",
+    related: ["gpx-to-geojson", "geojson-to-kml", "polyline-encoder-decoder"],
+  },
+  "tcx-to-geojson": {
+    name: "TCX to GeoJSON converter",
+    description:
+      "Extract GPS tracks from Garmin Training Center XML activity files for use in a GIS or map viewer.",
+    group: "convert",
+    keywords: "garmin running cycling strava sports gps",
+    action: "Extract tracks",
+    how: "Load the TCX export for an outdoor activity. Convert the recorded track positions to GeoJSON and inspect the line. Only workouts with geographic positions produce a route.",
+    question: "What about indoor or treadmill activities?",
+    answer:
+      "Exercise time and distance alone do not locate a track. If a file has no GPS positions, export an activity recorded with location enabled.",
+    related: ["gpx-to-geojson", "geojson-to-gpx", "geojson-measurements"],
+  },
+  "wkt-to-geojson": {
+    name: "WKT to GeoJSON converter",
+    description:
+      "Convert Well-Known Text geometries from a spatial database into GeoJSON, one shape or a batch at a time.",
+    group: "convert",
+    keywords: "ogc postgis geometry mysql sql well known text",
+    action: "Convert WKT",
+    how: "Paste a geometry such as POINT (-73.9857 40.7484). For a batch, put one complete WKT geometry on each line. The first number is longitude, followed by latitude.",
+    question: "Which coordinate system should I use?",
+    answer:
+      "Supply WGS 84 coordinates in degrees. An SRID of 4326 is accepted. If your coordinates are in a projected grid, transform them to EPSG:4326 in your source database first.",
+    related: ["geojson-to-wkt", "coordinate-converter", "geojson-validator"],
+  },
+  "geojson-to-wkt": {
+    name: "GeoJSON to WKT converter",
+    description:
+      "Get Well-Known Text for each GeoJSON feature to use in spatial SQL, QGIS or PostGIS.",
+    group: "convert",
+    keywords: "well known text postgis sql geometry",
+    action: "Convert to WKT",
+    how: "Enter a GeoJSON object, then copy the WKT or download it as a text file. Each line describes one geometry in longitude, latitude order. The order of features is preserved.",
+    question: "Does WKT include my attribute table?",
+    answer:
+      "WKT describes geometry only. Use the CSV converter to keep IDs and attributes alongside geometry, or retain the original GeoJSON for editing.",
+    related: ["wkt-to-geojson", "geojson-to-csv", "geojson-viewer"],
+  },
+  "topojson-to-geojson": {
+    name: "TopoJSON to GeoJSON converter",
+    description:
+      "Expand shared TopoJSON arcs into GeoJSON features that you can inspect and use in other mapping tools.",
+    group: "convert",
+    keywords: "topology arcs d3 atlas topo json",
+    action: "Expand topology",
+    how: "Open a Topology with geographic coordinates. The converter expands each named object into features, combines them in one collection and decodes any scale and translation in the topology.",
+    question: "Why is the new file larger?",
+    answer:
+      "TopoJSON can store a shared boundary once. GeoJSON writes the coordinates of that edge into each neighboring polygon, which makes the independent features easier to exchange.",
+    related: ["geojson-to-topojson", "geojson-simplifier", "geojson-viewer"],
+  },
+  "geojson-to-topojson": {
+    name: "GeoJSON to TopoJSON converter",
+    description:
+      "Build a topology from a GeoJSON layer and reuse shared boundary arcs for web maps and D3.",
+    group: "convert",
+    keywords: "d3 topology arcs compress topo json",
+    action: "Build topology",
+    how: "Load adjoining boundaries as one collection. The converter builds a Topology with a named object called layer. Coordinates stay in the original precision.",
+    question: "Does this simplify the boundaries?",
+    answer:
+      "The conversion shares matching arcs without removing detail. For smaller files, try reducing the number of vertices first. Independent simplification can create small gaps between neighboring polygons.",
+    related: ["topojson-to-geojson", "geojson-precision", "geojson-simplifier"],
+  },
+  "polyline-encoder-decoder": {
+    name: "Polyline encoder & decoder",
+    description:
+      "Decode an encoded Google or Mapbox route to GeoJSON, or encode a LineString with five or six decimal places.",
+    group: "convert",
+    keywords: "google maps directions google polyline6 mapbox route",
+    action: "Convert route",
+    how: "Paste a raw encoded string to decode it, or paste a GeoJSON LineString to encode it. Match the route provider’s precision. Use the literal text without JSON wrapping or extra escaping.",
+    question: "Why is the line in the wrong place?",
+    answer:
+      "A string encoded with six decimals and read with five scales the coordinates by ten. Switch the precision and try again. Encoding stores a 2D path with no names, times or elevation.",
+    related: ["geojson-to-gpx", "distance-calculator", "geojson-viewer"],
+  },
+  "geojson-viewer": {
+    name: "GeoJSON viewer",
+    description:
+      "Explore points, paths and polygons on an interactive map. Inspect attributes, find a feature and save a map image.",
+    group: "prepare",
+    keywords: "render preview visualizer online map table mapbox gis png image",
+    action: "View GeoJSON",
+    how: "Open a GeoJSON file or paste a feature. Pan and zoom the map, select a shape to inspect its fields or use the table to find a feature by value. Save a PNG when you need a quick illustration.",
+    question: "Is the map private?",
+    answer:
+      "Mapbox GL draws your features against a bundled, low-detail world outline. It makes no requests for street tiles, so viewing a small area does not disclose its location to a tile provider. You can inspect the table even without WebGL.",
+    related: ["geojson-validator", "geojson-to-csv", "geojson-measurements"],
+  },
+  "geojson-validator": {
+    name: "GeoJSON validator & formatter",
+    description:
+      "Check JSON syntax, geometry structure, coordinate ranges and polygon rings. Download readable or compact GeoJSON.",
+    group: "prepare",
+    keywords: "lint prettier minify format check errors syntax rfc7946",
+    action: "Validate GeoJSON",
+    how: "Paste a geometry, Feature or FeatureCollection. An error identifies the part to fix. Run the check again after editing. Choose compact output to remove whitespace or indented output for easier review.",
+    question: "Does this prove a shape is topologically valid?",
+    answer:
+      "The checks cover structure, valid longitude and latitude ranges, minimum vertex counts and closed rings. They do not detect every self-intersection, overlapping hole or reversed coordinate pair.",
+    related: ["geojson-viewer", "geojson-precision", "merge-geojson"],
+  },
+  "geojson-simplifier": {
+    name: "GeoJSON simplifier",
+    description:
+      "Reduce vertices in paths and polygons with an adjustable tolerance. Compare vertex counts and file sizes.",
+    group: "prepare",
+    keywords: "lighten reduce compress minify douglas peucker simplify",
+    action: "Simplify shapes",
+    how: "Start with a small tolerance in degrees. Compare the new point count and inspect the edges on the map. Raise the tolerance for a smaller file, or lower it to preserve more detail.",
+    question: "Will adjacent areas still fit exactly?",
+    answer:
+      "Each feature is simplified independently with the Douglas–Peucker algorithm. Adjacent polygons may develop gaps or overlaps. Keep the original layer for measurements or shared administrative borders.",
+    related: ["geojson-precision", "geojson-to-topojson", "geojson-validator"],
+  },
+  "geojson-precision": {
+    name: "GeoJSON precision reducer",
+    description:
+      "Round longitude and latitude to a chosen number of decimal places and shrink a GeoJSON file while keeping feature properties.",
+    group: "prepare",
+    keywords: "truncate round decimals minify reduce file size",
+    action: "Round coordinates",
+    how: "Select the decimal places to retain, then compare the new size to the input. Six decimal places represent about 11 cm of latitude. The output omits bounding boxes and extra geometry metadata that could be out of date after rounding.",
+    question: "Is rounding enough to anonymize location data?",
+    answer:
+      "No. Nearby features, property values and the shape of a route may still identify a person. Inspect the result and remove sensitive attributes separately before publishing.",
+    related: [
+      "geojson-property-editor",
+      "geojson-simplifier",
+      "geojson-validator",
+    ],
+  },
+  "merge-geojson": {
+    name: "Merge GeoJSON files",
+    description:
+      "Combine several GeoJSON layers into one FeatureCollection while keeping properties and feature order.",
+    group: "prepare",
+    keywords: "combine append multiple union layers json",
+    action: "Merge files",
+    how: "Choose two or more files together or paste one GeoJSON object in each box. Features are appended in the order shown, with the properties and IDs from each source.",
+    question: "Are overlapping polygons dissolved?",
+    answer:
+      "No. Merging appends features. Overlaps, repeated shapes and duplicate IDs stay in the output so you can decide how to treat them.",
+    related: ["geojson-viewer", "geojson-property-editor", "geojson-to-csv"],
+  },
+  "geojson-property-editor": {
+    name: "GeoJSON property editor",
+    description:
+      "Remove sensitive fields, feature IDs or all attributes from a layer before sharing a copy.",
+    group: "prepare",
+    keywords:
+      "strip properties column remove delete cleanup privacy attributes",
+    action: "Apply field selection",
+    how: "Load a layer and select the fields to keep. Clear the selection for a geometry-only copy. The tool builds a clean collection using only the selected properties, geometries and optional feature IDs.",
+    question: "Can field removal guarantee anonymity?",
+    answer:
+      "No. A coordinate or a route can identify someone on its own. Selected fields also keep their nested values. Inspect the new file carefully before sharing it.",
+    related: ["geojson-precision", "geojson-to-csv", "geojson-viewer"],
+  },
+  "join-csv-files": {
+    name: "Join CSV files by column",
+    description:
+      "Match spreadsheet rows by a common key. Connect map features to survey responses or look up names from a second table.",
+    group: "prepare",
+    keywords: "merge vlookup lookup left join submission_id tab excel",
+    action: "Join tables",
+    how: "Load the table to keep first, followed by a lookup table with one row per key. Select a column in each. To link a Mapperoni export, use a map layer first and form_responses.csv second, matching on submission_id.",
+    question: "What happens to unmatched rows?",
+    answer:
+      "A left join keeps every row of the first table. Missing matches get empty cells. Repeated lookup keys are reported so you can fix ambiguity before joining. Leading zeros in identifiers matter.",
+    related: ["csv-to-geojson", "geojson-to-csv", "sample-size-calculator"],
+  },
+  "geojson-measurements": {
+    name: "GeoJSON area & length calculator",
+    description:
+      "Measure polygon area, perimeter and line length for each feature. Export a table in metric or US customary units.",
+    group: "measure",
+    keywords:
+      "distance acreage hectares perimeter acres square feet kilometers miles",
+    action: "Measure features",
+    how: "Add a collection of routes or boundaries. Split polygons that cross the date line at 180° first. Choose units and check the totals before downloading the per-feature CSV. Polygon holes subtract from area and their edges contribute to perimeter.",
+    question: "How are distances measured?",
+    answer:
+      "Distances follow great-circle segments on a sphere. The calculation ignores elevation and adds areas independently, so overlapping polygons count twice. Use a local survey projection for precision work.",
+    related: ["geojson-bounding-box", "distance-calculator", "geojson-viewer"],
+  },
+  "geojson-bounding-box": {
+    name: "GeoJSON bounding box calculator",
+    description:
+      "Get the west, south, east and north limits of a GeoJSON layer and export its rectangular extent.",
+    group: "measure",
+    keywords: "bbox bounds min max extent center coordinates",
+    action: "Calculate bounds",
+    how: "Paste or choose GeoJSON to see the bounding box over the original features. Switch the source layer off to inspect the extent alone. Copy the coordinates in west, south, east, north order or download the box as GeoJSON.",
+    question: "How does it handle the date line?",
+    answer:
+      "The calculation uses minimum and maximum longitude. A layer on both sides of the date line may have a nearly global box. Single points and perfectly horizontal or vertical extents have no area.",
+    related: ["map-tile-calculator", "geojson-measurements", "geojson-viewer"],
+  },
+  "count-points-in-polygons": {
+    name: "Count points in polygons",
+    description:
+      "Count observations in each district or study area and download the polygons with a new count field.",
+    group: "measure",
+    keywords:
+      "spatial join aggregate sum points by area neighborhood district polygon",
+    action: "Count points",
+    how: "Supply two GeoJSON layers, points first and polygons second. Split polygons at 180° if they cross the date line. The new count field lets you color the resulting polygons by the number of observations.",
+    question: "How are points on the boundary treated?",
+    answer:
+      "Choose whether edges count. When edges count, a point on a shared edge can belong to both districts. Overlaps count a point in each matching area. Points inside polygon holes do not count.",
+    related: ["csv-to-geojson", "geojson-to-csv", "geojson-measurements"],
+  },
+  "coordinate-converter": {
+    name: "GPS coordinate converter",
+    description:
+      "Convert latitude and longitude between decimal degrees, DMS, UTM and Web Mercator coordinates in WGS 84.",
+    group: "coordinates",
+    keywords: "dd degrees minutes seconds epsg 3857 4326 easting northing",
+    how: "Choose the format you have and enter one location. For UTM, supply the zone and hemisphere. Copy the result in the format required by your GPS device, spreadsheet or GIS.",
+    question: "Why is a coordinate format unavailable near the poles?",
+    answer:
+      "UTM covers 80° south to 84° north. Web Mercator web tiles reach roughly 85.0511° in either direction. Outside those limits use geographic coordinates.",
+    related: [
+      "bulk-coordinate-converter",
+      "distance-calculator",
+      "geohash-converter",
+    ],
+  },
+  "distance-calculator": {
+    name: "Distance between two coordinates",
+    description:
+      "Calculate great-circle distance, compass bearings and the midpoint between two GPS coordinates.",
+    group: "coordinates",
+    keywords:
+      "haversine miles kilometers gps bearing calculator measure latitude longitude",
+    how: "Enter latitude and longitude in decimal degrees for the two locations. Use a negative sign for west and south. The initial bearing tells you which direction to start along the shortest great-circle path.",
+    question: "Why does a driving route look longer?",
+    answer:
+      "The calculation measures distance over a spherical Earth. Roads, terrain and turns are outside the calculation. Use a routing service for travel times and directions.",
+    related: [
+      "coordinate-converter",
+      "radius-map-generator",
+      "geojson-measurements",
+    ],
+  },
+  "radius-map-generator": {
+    name: "GeoJSON circle generator",
+    description:
+      "Create a radius around a GPS position and download a polygon for a study area or distance buffer.",
+    group: "coordinates",
+    keywords: "circle polygon radius buffer kilometers miles ring",
+    how: "Enter the center, choose a radius and unit, and set the number of segments. More segments make a smoother boundary and increase the file size. Save the polygon for use as a reference layer.",
+    question: "What happens at the international date line?",
+    answer:
+      "A circle crossing 180° longitude is split into a MultiPolygon. Circles that reach a pole are outside the supported range. The boundary represents equal spherical distance from the center.",
+    related: [
+      "count-points-in-polygons",
+      "distance-calculator",
+      "geojson-viewer",
+    ],
+  },
+  "geohash-converter": {
+    name: "Geohash encoder & decoder",
+    description:
+      "Encode GPS coordinates as a geohash or decode a geohash to its center, bounds and a GeoJSON cell.",
+    group: "coordinates",
+    keywords: "geocode base32 latitude longitude geohash precision",
+    how: "Enter a location and choose the number of characters to set cell precision. To reverse the process, enter an existing geohash and copy the center or download the cell boundary.",
+    question: "Why does decoding change the coordinates?",
+    answer:
+      "A geohash identifies a rectangular cell. Decoding returns its center. Longer hashes narrow the range of locations inside the cell, and the width in meters depends on latitude.",
+    related: [
+      "coordinate-converter",
+      "map-tile-calculator",
+      "geojson-bounding-box",
+    ],
+  },
+  "map-tile-calculator": {
+    name: "XYZ & TMS map tile calculator",
+    description:
+      "Find a tile from latitude, longitude and zoom, or convert tile numbers into geographic bounds and GeoJSON.",
+    group: "coordinates",
+    keywords: "slippy web mercator zoom z x y osm mapbox",
+    how: "Choose a zoom level and provide either a location or a tile address. Copy the tile coordinates or download the footprint to check which area is covered.",
+    question: "How do XYZ and TMS differ?",
+    answer:
+      "For the same Web Mercator grid, XYZ counts rows from the north and TMS counts from the south. At zoom z, subtract the row from 2 to the power of z minus one to switch conventions.",
+    related: [
+      "coordinate-converter",
+      "map-scale-calculator",
+      "geojson-bounding-box",
+    ],
+  },
+  "map-scale-calculator": {
+    name: "Map scale calculator",
+    description:
+      "Convert between printed map distance, real-world ground distance and scale ratios using metric or imperial units.",
+    group: "coordinates",
+    keywords: "representative fraction print ratio scale bar cm inch feet km",
+    how: "Choose which quantity to find. Enter the other two values and their units. For example, at a scale of 1 to 25,000, four centimeters on paper represent one kilometer on the ground.",
+    question: "Why does my printed scale differ?",
+    answer:
+      "Printing with fit to page can resize a map. Measure a known scale bar on the actual paper, then use the ground distance it represents to calculate the effective ratio.",
+    related: [
+      "distance-calculator",
+      "map-tile-calculator",
+      "geojson-measurements",
+    ],
+  },
+  "sample-size-calculator": {
+    name: "Survey sample size calculator",
+    description:
+      "Estimate how many completed responses you need for a target margin of error and confidence level.",
+    group: "surveys",
+    keywords: "respondents sample population statistics polls",
+    how: "Choose a confidence level and the largest margin of error you can accept. Use 50% for the expected proportion when you have no prior estimate. Enter a known population to apply a finite population correction.",
+    question: "Does this work for an open community survey?",
+    answer:
+      "The formula assumes simple random sampling. A link that anyone can answer attracts a self-selected group. Use this result as a planning benchmark and describe how you recruited participants.",
+    related: [
+      "margin-of-error-calculator",
+      "survey-response-rate-calculator",
+      "join-csv-files",
+    ],
+  },
+  "margin-of-error-calculator": {
+    name: "Margin of error calculator",
+    description:
+      "Estimate a confidence interval for a survey percentage using the number of completed responses and population size.",
+    group: "surveys",
+    keywords: "confidence level proportion poll survey sample error",
+    how: "Enter the number of respondents who answered the question and their observed percentage. Select a confidence level. If the sample was drawn without replacement from a known population, include that size.",
+    question: "Should I count each map pin as a response?",
+    answer:
+      "Use the number of independently sampled people for an estimate about people. One person can place several pins. A margin of error does not account for nonresponse, selection bias or clustered observations.",
+    related: [
+      "sample-size-calculator",
+      "survey-response-rate-calculator",
+      "count-points-in-polygons",
+    ],
+  },
+  "survey-response-rate-calculator": {
+    name: "Survey response rate calculator",
+    description:
+      "Calculate a completion rate for invited participants and plan how many invitations a future survey needs.",
+    group: "surveys",
+    keywords: "invitations recruitment survey participants completion target",
+    how: "Use eligible invitations as the denominator and completed responses as the numerator. Enter a target number of completed surveys to plan the outreach needed at the observed rate.",
+    question: "Can I use page views as invitations?",
+    answer:
+      "Repeat visits and shared links can inflate a page-view count. Use unique eligible invitations for a closed survey. For an open survey, report what you measured, such as completions per survey start.",
+    related: [
+      "sample-size-calculator",
+      "margin-of-error-calculator",
+      "join-csv-files",
+    ],
+  },
+} satisfies Record<string, Guide>;
+
+export type Slug = keyof typeof catalog;
+export const slugs = Object.keys(catalog) as Slug[];
+
+export function isTool(slug: string): slug is Slug {
+  return Object.hasOwn(catalog, slug);
+}
+export function guide(slug: Slug): Guide {
+  return catalog[slug];
+}

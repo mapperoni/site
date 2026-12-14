@@ -11,24 +11,6 @@ export type PageFrontmatter = {
   description: string;
 };
 
-async function getContentFiles(
-  directory = contentDirectory,
-): Promise<string[]> {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = await Promise.all(
-    entries
-      .filter(
-        (entry) => directory !== contentDirectory || entry.name !== "blog",
-      )
-      .map((entry) => {
-        const entryPath = path.join(directory, entry.name);
-        return entry.isDirectory() ? getContentFiles(entryPath) : entryPath;
-      }),
-  );
-
-  return files.flat().filter((file) => file.endsWith(".md"));
-}
-
 function parseFrontmatter(
   ast: ReturnType<typeof Markdoc.parse>,
   pathname: string,
@@ -69,12 +51,14 @@ export function pathnameFromSlug(slug: string[] = []) {
 }
 
 export async function getContentRoutes() {
-  const files = await getContentFiles();
+  // Keep Next.js file tracing scoped to content for the docs and sitemap.
+  const entries = await readdir(contentDirectory, { recursive: true });
+  const files = entries.filter(
+    (file) => file.endsWith(".md") && !file.startsWith(`blog${path.sep}`),
+  );
 
   return files.map((file) => {
-    const relativePath = path
-      .relative(contentDirectory, file)
-      .replace(/\.md$/, "");
+    const relativePath = file.replace(/\.md$/, "");
     const slug = relativePath === "index" ? [] : relativePath.split(path.sep);
 
     return { slug, pathname: pathnameFromSlug(slug) };

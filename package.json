@@ -4,34 +4,63 @@
   "private": true,
   "scripts": {
     "generate:search": "node scripts/generate-search-data.mjs",
-    "predev": "npm run generate:search",
+    "predev": "npm run generate:search && npm run generate:tools",
     "dev": "next dev --webpack",
-    "build": "npm run generate:search && next build",
+    "build": "npm run generate:search && npm run generate:tools && next build",
     "start": "next start",
     "lint": "biome check",
-    "format": "biome format --write"
+    "format": "biome format --write",
+    "test": "node --test tests/tools/*.test.ts",
+    "generate:tools": "node scripts/generate-tool-notices.mjs"
   },
   "dependencies": {
     "@algolia/autocomplete-core": "^1.19.13",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
+    "@mapbox/polyline": "^1.2.1",
     "@markdoc/markdoc": "^0.7.0",
+    "@placemarkio/tokml": "^0.4.0",
+    "@terraformer/wkt": "^2.2.2",
+    "@tmcw/togeojson": "^7.1.4",
+    "@turf/area": "^7.5.1",
+    "@turf/boolean-point-in-polygon": "^7.5.1",
+    "@turf/length": "^7.5.1",
+    "@turf/simplify": "^7.5.1",
+    "@xmldom/xmldom": "^0.9.12",
+    "fflate": "^0.8.4",
     "flexsearch": "^0.8.212",
     "js-yaml": "^5.5.0",
+    "mapbox-gl": "^1.13.3",
     "next": "^16.5.0",
+    "papaparse": "^5.7.1",
     "prism-react-renderer": "^2.4.1",
+    "proj4": "^2.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-highlight-words": "^1.0.0"
+    "react-highlight-words": "^1.0.0",
+    "shpjs": "^6.2.0",
+    "topojson-client": "^3.1.0",
+    "topojson-server": "^3.0.1",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
+    "@types/geojson": "^7946.0.16",
+    "@types/mapbox__polyline": "^1.0.5",
+    "@types/mapbox-gl": "^1.13.10",
     "@types/node": "^26.6.11",
+    "@types/papaparse": "^5.5.3",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/shpjs": "^3.4.7",
+    "@types/terraformer__wkt": "^2.0.3",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-server": "^3.0.4",
+    "@types/topojson-specification": "^1.0.5",
     "babel-plugin-react-compiler": "^1.0.0",
+    "daisyui": "^5.8.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },
@@ -39,5 +68,6 @@
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^6.1.5"
     }
-  }
+  },
+  "type": "module"
 }

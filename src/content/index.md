@@ -1,7 +1,7 @@
 ---
 title: What is Mapperoni?
-metaTitle: Mapperoni
-description: Collect data through user-friendly survey forms and interactive maps.
+metaTitle: Mapperoni | Map Surveys and Collaborative Mapping
+description: Create a map survey, share a link, and collect feedback about specific places. Let people drop pins and answer questions about each location.
 ---
 
 Mapperoni is a tool for creating user-friendly survey forms. These survey forms can include collaborative maps, so you can invite people to mark and describe spatial data right on the map. {% .lead %}
@@ -14,8 +14,8 @@ Mapperoni projects are simple, shareable webpages that can include form fields, 
 
 - Design the perfect survey with advanced settings like conditional logic, privacy and access control, and form field validation.
 - Secure, private & compliant. Hosted in the EU  🇪🇺.
-- Mapping powers. Invite your respondents to draw on a map with points, lines and polygons.
-- Portable data. Easily export responses to CSV and GeoJSON.
+- Map questions. Let respondents drop pins and answer questions about each location.
+- Portable data. Export responses as CSV files with GeoJSON geometry for each map feature.
 - Collaborative. Invite your team members to edit and manage your project together.
 
 ## Who is it for?
@@ -42,7 +42,7 @@ No, it's a full-featured survey form builder too. You can use it to collect all 
 Yes, mapperoni is a good fit if you:
 - Want a simple, structured input for a small number of layers ✅
 - Want to collaborate with several editors ✅
-- Want to export to GeoJSON or take screenshots ✅
+- Want to export map data or take screenshots ✅
 
 Mapperoni is not a good fit if you:
 - Have a large number of layers, basemaps etc. Try QGIS, Esri or Felt instead.
@@ -51,7 +51,7 @@ Mapperoni is not a good fit if you:
 
 ### Can I upload my own geodata to the map?
 
-This feature is on the roadmap but not yet implemented.
+Adding your own reference layers to surveys is in development. In the meantime, you can open a file in the free [GeoJSON viewer](/tools/geojson-viewer) to inspect shapes and attributes in your browser.
 
 ### Does it work for offline data collection?
 

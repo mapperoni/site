@@ -41,6 +41,14 @@ export function Navigation({
           </li>
         ))}
       </ul>
+      {/* A new document keeps analytics from the last page out of the tools. */}
+      <a
+        href="/tools"
+        onClick={onLinkClick}
+        className="mt-9 block font-display font-medium text-emerald-800 hover:underline lg:hidden"
+      >
+        Free GIS &amp; survey tools
+      </a>
       <p className="mt-9 text-xs text-slate-400 dark:text-slate-500">
         &copy; {new Date().getFullYear()} Canvis Software LLC
       </p>

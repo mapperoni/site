@@ -1,0 +1,161 @@
+import {
+  AdjustmentsHorizontalIcon,
+  ArchiveBoxIcon,
+  ArrowPathIcon,
+  ArrowRightIcon,
+  ArrowsPointingInIcon,
+  ArrowTrendingUpIcon,
+  CalculatorIcon,
+  CalendarDaysIcon,
+  ChartBarIcon,
+  ChartPieIcon,
+  CheckBadgeIcon,
+  CircleStackIcon,
+  CodeBracketIcon,
+  CursorArrowRippleIcon,
+  DocumentMagnifyingGlassIcon,
+  DocumentTextIcon,
+  FingerPrintIcon,
+  GlobeAltIcon,
+  HashtagIcon,
+  MapIcon,
+  MapPinIcon,
+  PresentationChartLineIcon,
+  RectangleGroupIcon,
+  ScaleIcon,
+  ServerStackIcon,
+  Square2StackIcon,
+  TableCellsIcon,
+  UsersIcon,
+  VariableIcon,
+  ViewfinderCircleIcon,
+} from "@heroicons/react/24/outline";
+import type { Metadata } from "next";
+
+import { catalog, type Slug } from "../_lib/catalog";
+
+const icons = {
+  "csv-to-geojson": TableCellsIcon,
+  "geojson-to-csv": DocumentTextIcon,
+  "csv-to-kml": MapPinIcon,
+  "kml-to-csv": TableCellsIcon,
+  "bulk-coordinate-converter": GlobeAltIcon,
+  "kml-to-geojson": GlobeAltIcon,
+  "geojson-to-kml": MapPinIcon,
+  "shapefile-to-geojson": ServerStackIcon,
+  "geojson-to-shapefile": ArchiveBoxIcon,
+  "gpx-to-geojson": ArrowTrendingUpIcon,
+  "geojson-to-gpx": ArrowPathIcon,
+  "tcx-to-geojson": PresentationChartLineIcon,
+  "wkt-to-geojson": CodeBracketIcon,
+  "geojson-to-wkt": VariableIcon,
+  "topojson-to-geojson": RectangleGroupIcon,
+  "geojson-to-topojson": Square2StackIcon,
+  "polyline-encoder-decoder": HashtagIcon,
+  "geojson-viewer": MapIcon,
+  "geojson-validator": CheckBadgeIcon,
+  "geojson-simplifier": ArrowsPointingInIcon,
+  "geojson-precision": AdjustmentsHorizontalIcon,
+  "merge-geojson": CircleStackIcon,
+  "geojson-property-editor": DocumentMagnifyingGlassIcon,
+  "join-csv-files": TableCellsIcon,
+  "geojson-measurements": ScaleIcon,
+  "geojson-bounding-box": ViewfinderCircleIcon,
+  "count-points-in-polygons": ChartBarIcon,
+  "coordinate-converter": GlobeAltIcon,
+  "distance-calculator": MapPinIcon,
+  "radius-map-generator": CursorArrowRippleIcon,
+  "geohash-converter": FingerPrintIcon,
+  "map-tile-calculator": RectangleGroupIcon,
+  "map-scale-calculator": CalculatorIcon,
+  "sample-size-calculator": UsersIcon,
+  "margin-of-error-calculator": ChartPieIcon,
+  "survey-response-rate-calculator": CalendarDaysIcon,
+} satisfies Record<Slug, typeof MapIcon>;
+
+const colors = {
+  convert: "bg-emerald-50 text-emerald-800",
+  prepare: "bg-sky-50 text-sky-800",
+  measure: "bg-orange-50 text-orange-800",
+  coordinates: "bg-teal-50 text-teal-800",
+  surveys: "bg-indigo-50 text-indigo-800",
+};
+
+export function Icon({ slug }: { slug: Slug }) {
+  const Icon = icons[slug];
+  return (
+    <span
+      className={`inline-grid size-10 shrink-0 place-items-center rounded-xl ${colors[catalog[slug].group]}`}
+    >
+      <Icon className="size-6" />
+    </span>
+  );
+}
+
+export function ProductLink() {
+  return (
+    <aside className="mt-10 flex flex-col items-start gap-4 border-t border-slate-200 py-9 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="font-display text-lg font-medium text-slate-900">
+          Need to collect new data?
+        </h2>
+        <p className="mt-1 text-slate-600">
+          Mapperoni’s survey builder lets people drop pins and answer questions
+          about each place.
+        </p>
+        <a
+          className="mt-3 inline-block text-xs text-slate-600 underline underline-offset-2 hover:text-emerald-800"
+          href="/tools/notices.txt"
+        >
+          Open-source notices
+        </a>
+      </div>
+      <a href="/" className="btn btn-neutral shrink-0">
+        Explore Mapperoni <ArrowRightIcon className="size-4" />
+      </a>
+    </aside>
+  );
+}
+
+export const site = "https://www.mapperoni.com";
+
+export function metadataFor(
+  title: string,
+  description: string,
+  slug?: Slug,
+): Metadata {
+  const url = slug ? `/tools/${slug}` : "/tools";
+  const images = [
+    {
+      url: `/tools/social-image/${slug ?? "directory"}`,
+      width: 1200,
+      height: 630,
+      alt: title,
+    },
+  ];
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url,
+      siteName: "Mapperoni",
+      images,
+    },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
+
+export function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return (
+    <script type="application/ld+json">
+      {JSON.stringify({ "@context": "https://schema.org", ...data }).replaceAll(
+        "<",
+        "\\u003c",
+      )}
+    </script>
+  );
+}

@@ -1,9 +1,11 @@
 ---
 title: Maps & layers
-description: Configure collaborative maps and layers so respondents can add points, lines, and polygons to your project.
+description: Set up map layers so respondents can drop pins, answer questions about each place, and add photos.
 ---
 
 A map page lets respondents add information to a shared map. Use layers to organize what they can add. {% .lead %}
+
+See how [436 residents in Hrastnik, Slovenia, mapped summer hot spots](/blog/hrastnik-heat-mapping-case-study) by dropping pins on streets, paths, and public spaces.
 
 ## Add a map page
 

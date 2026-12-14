@@ -1,0 +1,81 @@
+@import "tailwindcss/utilities.css" layer(components) source(none);
+@source inline("btn btn-{circle,ghost,neutral,primary,sm,xs,outline,square} input textarea select checkbox checkbox-{sm,primary} loading loading-spinner radio toggle range");
+@plugin "daisyui" {
+  themes: emerald;
+  include: button, input, textarea, select, checkbox, loading, badge, radio, toggle, range;
+}
+
+/* Use the app's light theme and keep component CSS in the tools route. */
+.tools {
+  --color-base-200: oklch(98% 0.003 247.858);
+  --color-base-content: oklch(28.1% 0.032 262.99);
+  --radius-box: 0.5rem;
+}
+.tools :is(input, select, textarea, pre) {
+  min-width: 0;
+}
+.tools :where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-sky-700);
+  outline-offset: 3px;
+}
+.tools .btn {
+  font-weight: 600;
+  /* Keep an enabled control readable from its first frame. */
+  transition-property: box-shadow, transform;
+}
+.tools :is(.input, .select, .textarea) {
+  border-color: var(--color-slate-300);
+  box-shadow: none;
+  font-size: 1rem;
+}
+.tools :is(.input, .select, .textarea):focus-within {
+  outline: 2px solid var(--color-emerald-700);
+  outline-offset: 1px;
+}
+.tools :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* Reading and form columns stay compact. Maps use the width of the page. */
+.tool-page > :where(:not(.map-workspace)) {
+  max-width: 68rem;
+  margin-inline: auto;
+}
+.tools .map-surface {
+  height: clamp(21rem, 65dvh, 60rem);
+}
+.tools .map-stage[data-expanded] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: white;
+}
+.tools .map-stage[data-expanded] .map-surface {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+html:has(.tools .map-stage[data-expanded]) {
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .tools .map-actions .btn {
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+  }
+  .tool-page > .map-workspace {
+    margin-inline: -0.5rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .tools .map-actions .btn svg {
+    display: none;
+  }
+}
+html:has(.tools dialog[open]) {
+  overflow: hidden;
+}
