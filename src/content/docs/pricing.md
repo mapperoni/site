@@ -17,6 +17,22 @@ Start for free. Paid plans are billed monthly. {% .lead %}
 
 {% /pricing-tiers %}
 
+**How survey starts are counted**
+
+Your team has one survey start limit for all its projects. This limit resets at the beginning of each billing period.
+
+Each time someone starts a new survey, it counts as one survey start, even if they do not finish it.
+
+They can add multiple map points and answer multiple questions in the same survey without using another survey start.
+
+Refreshing the page or continuing an unfinished survey does not count again.
+
+If someone starts a new survey, it counts again, even if they use the same device.
+
+**Free testing for your team**
+
+Survey starts by signed-in team members do not count toward your limit. Your team can test and preview projects as often as needed.
+
 **How to upgrade**
 
 Navigate to your {% link href="https://app.mapperoni.com/teams" target="_blank" %}team page{% /link %} and upgrade in seconds with a credit card. {% link href="mailto:support@mapperoni.com" %}Contact us{% /link %} if you need special accommodations, a different payment method, or anything else.
@@ -24,11 +40,3 @@ Navigate to your {% link href="https://app.mapperoni.com/teams" target="_blank" 
 **Photo and File storage**
 
 Pro and Custom teams include 1 TB of upload storage by default, shared across the team's projects. Free and Personal have no upload storage by default. Each file can be up to 15 MB, with 1–10 files per answer. See [Photos & files](/docs/uploads) for details.
-
-**How survey starts are counted**
-
-Your team's survey start limit is shared across all its projects and resets each billing period. Each new attempt counts as one survey start when someone clicks **Start**, even if they leave it unfinished. Within that attempt, they can add multiple map points and answer multiple survey questions.
-
-Refreshing the page or resuming the same attempt does not count again. Each new attempt counts separately, even for the same person on the same device.
-
-Attempts started by signed-in team members are excluded from usage, so your team can test and preview its projects freely.
