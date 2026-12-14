@@ -65,7 +65,7 @@ Uploaded files and photos must not violate our [Acceptable Use Policy](/acceptab
 
 ## Storage
 
-Teams on the Pro and Custom plans receive **1 TB** of upload storage by default, shared across all their projects. Free and Personal teams have no upload storage by default. Your team's **Team Plan** card shows **Storage limit** and **Storage used** alongside contribution usage. These figures appear when the team has a storage allowance or stored files. Teams with retained files and no allowance still see their usage. See [Pricing](/docs/pricing).
+Teams on the Pro and Custom plans receive **1 TB** of upload storage by default, shared across all their projects. Free and Personal teams have no upload storage by default. Your team's **Team Plan** card shows **Storage limit** and **Storage used** alongside survey start usage. These figures appear when the team has a storage allowance or stored files. Teams with retained files and no allowance still see their usage. See [Pricing](/docs/pricing).
 
 When storage is full, new uploads are blocked immediately. Existing files remain available to people who can access them. Contact us and we can customize your plan to increase this limit.
 
