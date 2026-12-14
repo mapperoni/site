@@ -55,9 +55,9 @@ Add, edit, delete, or reorder pages, layers, and fields, and your teammates will
 
 Even with all these new features, I've lowered prices, making it one of the most affordable survey tools on the internet today. We are launching with three pricing tiers: Starter (free), Personal, and Pro, with an extremely simple pricing model.
 
-The Free and Personal tiers should be sufficient for students and individuals doing small projects with a generous number of participants per month. The Pro tier increases the participant limit even further, and also allows you to invite and collaborate with additional team members. That's it. No feature paywalls, no ads, no surprises.
+The Free and Personal tiers should be sufficient for students and individuals doing small projects with a generous contribution allowance per month. The Pro tier increases the contribution limit even further, and also allows you to invite and collaborate with additional team members. That's it. No feature paywalls, no ads, no surprises.
 
-If you reach your participant limit earlier than expected, we give you time to upgrade so your project won't be disrupted immediately. If you need something larger or bespoke, or have a unique situation, we can offer custom plans too. And as always, we are happy to grant discounts and coupons to projects and organizations that really inspire us.
+If you reach your contribution limit earlier than expected, we give you time to upgrade so your project won't be disrupted immediately. If you need something larger or bespoke, or have a unique situation, we can offer custom plans too. And as always, we are happy to grant discounts and coupons to projects and organizations that really inspire us.
 
 For current pricing, see our [pricing page](/docs/pricing).
 
