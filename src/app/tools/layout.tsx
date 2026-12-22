@@ -1,5 +1,4 @@
 import "./tools.css";
-import { ArrowUpRightIcon } from "@heroicons/react/20/solid";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { HistoryButton, HistoryProvider } from "./_components/History";
@@ -39,16 +38,7 @@ export default function ToolsLayout({
                   Free tools
                 </Link>
               </div>
-              <div className="flex items-center gap-3 sm:gap-6">
-                <HistoryButton />
-                <a
-                  href="/"
-                  className="hidden sm:flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-emerald-800"
-                >
-                  Mapperoni Surveys
-                  <ArrowUpRightIcon className="size-4" />
-                </a>
-              </div>
+              <HistoryButton />
             </div>
           </header>
           <main>{children}</main>

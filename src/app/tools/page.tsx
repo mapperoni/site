@@ -1,4 +1,3 @@
-import { CopyButton } from "./_components/Actions";
 import {
   Icon,
   JsonLd,
@@ -93,9 +92,6 @@ export default function Tools() {
           </p>
         </div>
       </section>
-      <div className="mt-6">
-        <CopyButton text={`${site}/tools`} label="Copy directory link" />
-      </div>
       <ProductLink />
     </div>
   );

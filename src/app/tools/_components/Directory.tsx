@@ -25,13 +25,6 @@ type Entry = {
   icon: ReactNode;
 };
 
-const shortcuts = {
-  "geojson-viewer": "GeoJSON viewer",
-  "kml-viewer": "KML viewer",
-  "coordinate-converter": "Coordinates",
-  "sample-size-calculator": "Sample size",
-} satisfies Partial<Record<Slug, string>>;
-
 export function Directory({
   tools,
   groups,
@@ -116,22 +109,6 @@ export function Directory({
               </button>
             )}
           </search>
-          <nav
-            aria-label="Tool shortcuts"
-            className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-emerald-900 sm:gap-x-5 sm:text-sm"
-          >
-            {Object.entries(shortcuts).map(([slug, label]) => (
-              <Link
-                className="inline-flex min-h-6 items-center gap-0.5 decoration-emerald-800/40 underline-offset-4 hover:underline max-sm:underline max-[360px]:last:hidden"
-                key={slug}
-                prefetch={false}
-                href={`/tools/${slug}`}
-              >
-                {label}{" "}
-                <ArrowUpRightIcon className="hidden size-3.5 sm:block" />
-              </Link>
-            ))}
-          </nav>
         </div>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-2 py-5 sm:gap-3 sm:py-7">
