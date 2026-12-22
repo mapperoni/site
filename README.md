@@ -57,4 +57,4 @@ The app uses standard Next.js output. Run `npm run build` so the search index an
 
 ### Optional Mapbox basemaps
 
-Set `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` to a URL-restricted public Mapbox token (`pk.`) at build time and redeploy to enable Streets and Satellite. Without it, previews remain local. Scope the token to the production and preview domains that need it. Never use a secret token. Mapbox GL JS loads on explicit selection and reuses its map when switching hosted styles. Returning to Local or leaving the preview removes that instance. Reopening a hosted view starts another billable map load. Local mode supports PNG export.
+Set `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` to a URL-restricted public Mapbox token (`pk.`) at build time and redeploy to enable Streets and Satellite. Without it, previews remain local. Scope the token to the production and preview domains that need it. Never use a secret token. Mapbox GL JS loads on explicit selection and reuses its map when switching hosted styles. Returning to Default or leaving the preview removes that instance. Reopening a hosted view starts another billable map load. Default mode supports PNG export.

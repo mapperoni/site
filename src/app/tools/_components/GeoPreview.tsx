@@ -224,7 +224,7 @@ function Preview({
               <aside
                 key={selection.index}
                 aria-live="polite"
-                className="absolute bottom-10 left-3 z-10 max-h-[42%] w-[min(19rem,calc(100%-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white/98 p-4 shadow-lg sm:max-h-[65%]"
+                className="absolute bottom-10 left-3 z-10 max-h-[42%] group-has-[fieldset[aria-label=Basemap]]/map:bottom-28 w-[min(19rem,calc(100%-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white/98 p-4 shadow-lg sm:max-h-[65%]"
               >
                 <Details
                   feature={data.features[selection.index]}

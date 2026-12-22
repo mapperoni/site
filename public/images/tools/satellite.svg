@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60">
+  <defs>
+    <pattern id="blocks" width="13" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <rect width="13" height="12" fill="#646452"/>
+      <path stroke="#aaab94" d="M0 1H13M2 0V12"/>
+      <path fill="#ccb59e" d="M4 3h3v4H4zm5 1h3v6H9zM4 9h3v2H4z"/>
+    </pattern>
+    <filter id="texture"><feTurbulence baseFrequency=".38" numOctaves="3" stitchTiles="stitch"/></filter>
+  </defs>
+  <rect width="90" height="60" fill="#305825"/>
+  <path fill="#829549" d="M0 3 24 14 16 30 0 22ZM59 29 78 20 90 46 74 53Z"/>
+  <path fill="url(#blocks)" d="M32 0H90V16L65 20 57 36 68 60H0Z"/>
+  <path fill="none" stroke="#183f51" stroke-width="10" d="M-4 55C24 28 38 46 54 25S75 18 94 2"/>
+  <path fill="none" stroke="#cfbaa2" stroke-width="2" d="M24-3Q68 15 54 64"/>
+  <rect width="90" height="60" opacity=".48" filter="url(#texture)"/>
+</svg>

@@ -49,7 +49,7 @@ const styles = {
   Streets: "mapbox://styles/mapbox/streets-v12",
   Satellite: "mapbox://styles/mapbox/satellite-streets-v12",
 };
-type Basemap = "Local" | keyof typeof styles;
+type Basemap = "Default" | keyof typeof styles;
 type PreviewMap = maplibregl.Map | HostedMap;
 function overlay(map: PreviewMap, id: string) {
   return map instanceof maplibregl.Map
@@ -329,8 +329,8 @@ function InteractiveMap({
   const [readyMap, setReadyMap] = useState<PreviewMap | null>(null);
   const [exportError, setExportError] = useState(false);
   const [drawn, setDrawn] = useState(false);
-  const [basemap, setBasemap] = useState<Basemap>("Local");
-  const hosted = basemap !== "Local";
+  const [basemap, setBasemap] = useState<Basemap>("Default");
+  const hosted = basemap !== "Default";
   const [mapError, setMapError] = useState(false);
   const camera = useRef<{
     center: [number, number];
@@ -454,7 +454,7 @@ function InteractiveMap({
   }, [hosted, onPick, unavailable]);
 
   // The first hosted view creates one billable map. Subsequent style
-  // changes reuse it until the visitor explicitly returns to Local.
+  // changes reuse it until the visitor explicitly returns to Default.
   const firstStyle = useRef<keyof typeof styles>("Streets");
   const changeStyle = useRef<(style: keyof typeof styles) => void>(undefined);
   function chooseMap(next: Basemap) {
@@ -469,7 +469,7 @@ function InteractiveMap({
     setMapError(false);
     setReadyMap(null);
     setBasemap(next);
-    if (next !== "Local") {
+    if (next !== "Default") {
       firstStyle.current = next;
       if (hosted) changeStyle.current?.(next);
     }
@@ -485,7 +485,7 @@ function InteractiveMap({
       if (cancelled) return;
       setMapError(true);
       setReadyMap(null);
-      setBasemap("Local");
+      setBasemap("Default");
     }
     async function open(container: HTMLDivElement) {
       const { default: gl } = await import("mapbox-gl");
@@ -668,34 +668,36 @@ function InteractiveMap({
       data-expanded={expanded || undefined}
       className="map-stage group/map min-w-0 text-sm text-slate-700"
     >
-      {token?.startsWith("pk.") && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-2">
+      <div className="map-surface relative bg-slate-100">
+        <div ref={host} className="size-full" />
+        {token?.startsWith("pk.") && (
           <fieldset
-            className="flex gap-1 rounded-lg bg-slate-100 p-1"
             aria-label="Basemap"
+            className="absolute bottom-10 left-3 z-10 flex gap-2"
           >
-            {(["Local", "Streets", "Satellite"] as const).map((name) => (
+            {(["Default", "Streets", "Satellite"] as const).map((name) => (
               <button
-                key={name}
                 type="button"
-                aria-pressed={name === basemap}
-                disabled={!readyMap && name !== "Local"}
-                className="btn btn-ghost btn-sm aria-pressed:bg-white aria-pressed:text-emerald-800 aria-pressed:shadow-sm"
+                key={name}
+                aria-pressed={basemap === name}
+                disabled={!readyMap && name !== "Default"}
                 onClick={() => chooseMap(name)}
+                className="group/thumb flex h-14 w-16 cursor-pointer flex-col overflow-hidden rounded-lg border-2 border-white bg-white shadow-md ring-1 ring-black/15 transition hover:ring-2 hover:ring-emerald-600 disabled:cursor-wait aria-pressed:ring-2 aria-pressed:ring-emerald-700 sm:h-16 sm:w-[4.5rem]"
               >
-                {name}
+                <span
+                  aria-hidden="true"
+                  className="w-full grow bg-cover bg-center"
+                  style={{
+                    backgroundImage: `url(/images/tools/${name.toLowerCase()}.svg)`,
+                  }}
+                />
+                <span className="w-full text-center text-[11px] leading-5 font-semibold text-slate-800 group-aria-pressed/thumb:bg-emerald-700 group-aria-pressed/thumb:text-white sm:text-xs sm:leading-5">
+                  {name}
+                </span>
               </button>
             ))}
           </fieldset>
-          <p role="status" className="text-xs text-slate-600">
-            {mapError
-              ? "Mapbox unavailable. Returned to Local."
-              : "Streets and Satellite share the viewed area with Mapbox."}
-          </p>
-        </div>
-      )}
-      <div className="map-surface relative bg-slate-100">
-        <div ref={host} className="size-full" />
+        )}
         {readyMap ? (
           <>
             <svg
@@ -791,6 +793,13 @@ function InteractiveMap({
           </div>
         )}
       </div>
+      {token?.startsWith("pk.") && (
+        <p role="status" className="px-4 py-1.5 text-xs text-slate-600">
+          {mapError
+            ? "Mapbox unavailable. Returned to Default."
+            : "Streets and Satellite share the viewed area with Mapbox."}
+        </p>
+      )}
       {readyMap && (
         <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-slate-200 bg-white px-3 py-2 sm:px-4">
           {originals?.length ? (

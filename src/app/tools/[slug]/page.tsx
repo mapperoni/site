@@ -163,7 +163,7 @@ export default async function ToolPage({ params }: PageProps) {
           </h2>
           <p>
             The viewer draws geometry in 2D against a coordinate grid and
-            country outlines. Local mode skips street tiles, remote icons and
+            country outlines. Default mode skips street tiles, remote icons and
             linked layers. You can inspect placemark names, descriptions and
             ExtendedData fields in the table. Tours, terrain and 3D models need
             Google Earth.
