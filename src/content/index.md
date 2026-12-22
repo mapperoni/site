@@ -24,12 +24,12 @@ Mapperoni is useful for anyone who wants to collect information from a large num
 
 Here are some of our favorite examples so far:
 
+- A **transport coalition** [mapping traffic light problems reported by pedestrians and cyclists](/blog/participatory-mapping-slovenia) across 61 Slovenian municipalities.
+- A **municipality** [working with residents to map extreme heat in Hrastnik](/blog/hrastnik-heat-mapping-case-study).
 - A **planning consultant** helping their municipality improve bus and bike routes to schools.
 - A **conservationist** accepting reports of local species sightings.
 - A **small city** accepting fix-it ticket submissions and complaints.
 - A **human rights organization** fighting harassment, mapping unsafe areas, and connecting citizens to resources.
-- A **distributed mesh-network** mapping self-reported nodes around the world.
-- An **event planner** gathering info from their attendees.
 
 ## Frequently Asked Questions
 
@@ -67,8 +67,6 @@ Collaborative and crowd-sourced mapping involves asking a bunch of people to mar
 - Participatory Geoweb
 - Community Mapping
 - Multiplayer Mapping
-
-See how Slovenian planners used [participatory mapping to study pedestrian and cycling delays](/blog/participatory-mapping-slovenia) across 61 municipalities.
 
 ## Get Started
 
