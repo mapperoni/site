@@ -9,7 +9,7 @@ import {
   ViewfinderCircleIcon,
 } from "@heroicons/react/20/solid";
 import type { FeatureCollection, Geometry, MultiLineString } from "geojson";
-import maplibregl from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
 import {
   type ReactNode,
   useCallback,
@@ -32,6 +32,13 @@ import { ExtentDiagram } from "./ExtentDiagram";
 import { useHistory } from "./History";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+
+maplibregl.setWorkerUrl(
+  new URL(
+    "maplibre-gl/dist/maplibre-gl-worker.mjs",
+    import.meta.url,
+  ).toString(),
+);
 
 // Small local GeoJSON sources do not need a worker per CPU core.
 maplibregl.setWorkerCount(Math.min(maplibregl.getWorkerCount(), 2));
