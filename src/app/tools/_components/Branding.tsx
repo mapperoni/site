@@ -95,7 +95,7 @@ export function Icon({ slug }: { slug: Slug }) {
 
 export function ProductLink() {
   return (
-    <aside className="mt-10 mb-9 flex flex-col items-start gap-4 rounded-2xl border border-emerald-900/10 bg-emerald-50 p-6 text-sm leading-6 text-emerald-950 sm:flex-row sm:items-center sm:justify-between">
+    <aside className="mt-10 mb-9 flex flex-col items-start gap-4 rounded-2xl border border-emerald-900/10 bg-emerald-50 p-6 text-base leading-7 text-emerald-950 sm:flex-row sm:items-center sm:justify-between lg:text-lg">
       <div>
         <p className="font-medium">
           These tools are maintained by the{" "}
