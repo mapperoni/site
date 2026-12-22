@@ -673,7 +673,7 @@ function InteractiveMap({
         {token?.startsWith("pk.") && (
           <fieldset
             aria-label="Basemap"
-            className="absolute bottom-10 left-3 z-10 flex gap-2"
+            className="absolute top-36 right-2 z-10 flex flex-col gap-2 sm:right-3"
           >
             {(["Default", "Streets", "Satellite"] as const).map((name) => (
               <button
@@ -682,7 +682,7 @@ function InteractiveMap({
                 aria-pressed={basemap === name}
                 disabled={!readyMap && name !== "Default"}
                 onClick={() => chooseMap(name)}
-                className="group/thumb flex h-14 w-16 cursor-pointer flex-col overflow-hidden rounded-lg border-2 border-white bg-white shadow-md ring-1 ring-black/15 transition hover:ring-2 hover:ring-emerald-600 disabled:cursor-wait aria-pressed:ring-2 aria-pressed:ring-emerald-700 sm:h-16 sm:w-[4.5rem]"
+                className="group/thumb flex h-[clamp(44px,9dvh,64px)] w-16 cursor-pointer flex-col overflow-hidden rounded-lg border-2 border-white bg-white shadow-md ring-1 ring-black/15 transition hover:ring-2 hover:ring-emerald-600 disabled:cursor-wait aria-pressed:ring-2 aria-pressed:ring-emerald-700 sm:w-[4.5rem]"
               >
                 <span
                   aria-hidden="true"
