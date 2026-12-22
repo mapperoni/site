@@ -65,9 +65,10 @@ export default function Tools() {
             Where do my files go?
           </h2>
           <p>
-            Your browser processes files and coordinates on this device. Map
-            previews use bundled country outlines and a grid. Panning and
-            zooming work without sending your location to a map server.
+            Your browser processes files and coordinates on this device. By
+            default, previews use bundled country outlines and a grid. Panning
+            and zooming stay local unless you choose Streets or Satellite, which
+            request the visible area from Mapbox.
           </p>
         </div>
         <div>

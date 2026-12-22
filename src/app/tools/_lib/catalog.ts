@@ -295,7 +295,7 @@ export const catalog = {
     how: "Open a GeoJSON file or paste a feature. Pan and zoom the map, select a shape to inspect its fields or use the table to find a feature by value. Save a PNG when you need a quick illustration.",
     question: "Is the map private?",
     answer:
-      "MapLibre GL draws your features against a bundled, low-detail world outline. It makes no requests for street tiles, so viewing a small area does not disclose its location to a tile provider. You can inspect the table even without WebGL.",
+      "Local uses bundled country outlines and sends no map requests. If you switch to Streets or Satellite, Mapbox receives your IP address and requests for the area in view. Your file stays in your browser. Return to Local to save a PNG.",
     related: ["geojson-validator", "geojson-to-csv", "geojson-measurements"],
   },
   "geojson-validator": {

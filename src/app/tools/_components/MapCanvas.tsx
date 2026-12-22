@@ -9,6 +9,7 @@ import {
   ViewfinderCircleIcon,
 } from "@heroicons/react/20/solid";
 import type { FeatureCollection, Geometry, MultiLineString } from "geojson";
+import type { Map as HostedMap, LayerSpecification } from "mapbox-gl";
 import * as maplibregl from "maplibre-gl";
 import {
   type ReactNode,
@@ -32,6 +33,7 @@ import { ExtentDiagram } from "./ExtentDiagram";
 import { useHistory } from "./History";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 maplibregl.setWorkerUrl(
   new URL(
@@ -42,6 +44,18 @@ maplibregl.setWorkerUrl(
 
 // Small local GeoJSON sources do not need a worker per CPU core.
 maplibregl.setWorkerCount(Math.min(maplibregl.getWorkerCount(), 2));
+const token = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
+const styles = {
+  Streets: "mapbox://styles/mapbox/streets-v12",
+  Satellite: "mapbox://styles/mapbox/satellite-streets-v12",
+};
+type Basemap = "Local" | keyof typeof styles;
+type PreviewMap = maplibregl.Map | HostedMap;
+function overlay(map: PreviewMap, id: string) {
+  return map instanceof maplibregl.Map
+    ? map.getSource<maplibregl.GeoJSONSource>(id)
+    : map.getSource<import("mapbox-gl").GeoJSONSource>(id);
+}
 const world = countryOutlines(countries as unknown as Topology);
 const interactiveLayers = ["points", "paths", "edges", "areas"];
 const selected: maplibregl.ExpressionSpecification = [
@@ -51,7 +65,7 @@ const selected: maplibregl.ExpressionSpecification = [
 ];
 
 function shapesFor(data: Collection) {
-  // Only coordinates and a local row number enter MapLibre's source and worker.
+  // Only geometry and a local row number enter either renderer.
   const shapes: FeatureCollection<Geometry> = {
     type: "FeatureCollection",
     features: [],
@@ -212,7 +226,7 @@ function updateGrid(map: maplibregl.Map) {
   });
 }
 
-function fit(map: maplibregl.Map, data: Collection, focus = false) {
+function fit(map: PreviewMap, data: Collection, focus = false) {
   const box = cameraExtent(data);
   if (!box.count) return;
   map.setRenderWorldCopies(box.east > 180 || box.west === 180);
@@ -309,12 +323,20 @@ function InteractiveMap({
   const host = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [showOriginal, setShowOriginal] = useState(true);
-  const instance = useRef<maplibregl.Map | null>(null);
+  const instance = useRef<PreviewMap | null>(null);
   // An effect can reconnect with the previous render's state. Apply changes
   // only to the current instance after its own style has loaded.
-  const [readyMap, setReadyMap] = useState<maplibregl.Map | null>(null);
+  const [readyMap, setReadyMap] = useState<PreviewMap | null>(null);
   const [exportError, setExportError] = useState(false);
   const [drawn, setDrawn] = useState(false);
+  const [basemap, setBasemap] = useState<Basemap>("Local");
+  const hosted = basemap !== "Local";
+  const [mapError, setMapError] = useState(false);
+  const camera = useRef<{
+    center: [number, number];
+    zoom: number;
+    renderWorldCopies: boolean;
+  } | null>(null);
   const [center, setCenter] = useState("");
 
   useEffect(() => {
@@ -353,6 +375,7 @@ function InteractiveMap({
   }, [expanded]);
 
   useEffect(() => {
+    if (hosted) return;
     const container = host.current;
     if (!container) return;
     setReadyMap(null);
@@ -428,22 +451,143 @@ function InteractiveMap({
       map.off("error", unavailable);
       map.remove();
     };
-  }, [onPick, unavailable]);
+  }, [hosted, onPick, unavailable]);
+
+  // The first hosted view creates one billable map. Subsequent style
+  // changes reuse it until the visitor explicitly returns to Local.
+  const firstStyle = useRef<keyof typeof styles>("Streets");
+  const changeStyle = useRef<(style: keyof typeof styles) => void>(undefined);
+  function chooseMap(next: Basemap) {
+    if (next === basemap) return;
+    const map = instance.current;
+    if (map)
+      camera.current = {
+        center: map.getCenter().toArray(),
+        zoom: map.getZoom(),
+        renderWorldCopies: !!map.getRenderWorldCopies(),
+      };
+    setMapError(false);
+    setReadyMap(null);
+    setBasemap(next);
+    if (next !== "Local") {
+      firstStyle.current = next;
+      if (hosted) changeStyle.current?.(next);
+    }
+  }
+
+  useEffect(() => {
+    const container = host.current;
+    if (!hosted || !container || !token) return;
+    let cancelled = false;
+    let current: HostedMap | undefined;
+    let timer: number;
+    function fallback() {
+      if (cancelled) return;
+      setMapError(true);
+      setReadyMap(null);
+      setBasemap("Local");
+    }
+    async function open(container: HTMLDivElement) {
+      const { default: gl } = await import("mapbox-gl");
+      if (cancelled) return;
+      const map = new gl.Map({
+        container,
+        accessToken: token,
+        style: styles[firstStyle.current],
+        ...camera.current,
+        dragRotate: false,
+        touchPitch: false,
+        scrollZoom: false,
+      });
+      current = map;
+      instance.current = map;
+      map.touchZoomRotate.disableRotation();
+      map.on("error", fallback);
+      map.on("webglcontextlost", fallback);
+      changeStyle.current = (style) => {
+        timer = window.setTimeout(fallback, 20000);
+        try {
+          map.setStyle(styles[style], {
+            diff: false,
+            localFontFamily: undefined,
+            localIdeographFontFamily: undefined,
+          });
+        } catch {
+          fallback();
+        }
+      };
+      map.on("style.load", () => {
+        if (cancelled) return;
+        try {
+          for (const id of ["shapes", "original"])
+            map.addSource(id, { type: "geojson", data: empty, maxzoom: 21 });
+          for (const layer of localStyle().layers) {
+            if (
+              "source" in layer &&
+              (layer.source === "shapes" || layer.source === "original")
+            )
+              map.addLayer(layer as LayerSpecification);
+          }
+          window.clearTimeout(timer);
+          setReadyMap(map);
+        } catch {
+          fallback();
+        }
+      });
+      function updateCenter() {
+        const { lat, lng } = map.getCenter().wrap();
+        setCenter(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+      }
+      updateCenter();
+      map.on("moveend", updateCenter);
+      if (onPick) {
+        function hit({ x, y }: { x: number; y: number }) {
+          if (!map.getLayer("points")) return;
+          return map.queryRenderedFeatures(
+            [
+              [x - 4, y - 4],
+              [x + 4, y + 4],
+            ],
+            { layers: interactiveLayers },
+          )[0]?.id;
+        }
+        map.on("mousemove", (e) => {
+          map.getCanvas().style.cursor = hit(e.point) == null ? "" : "pointer";
+        });
+        map.on("click", (e) => {
+          const id = hit(e.point);
+          onPick?.(typeof id === "number" ? id : undefined);
+        });
+      }
+    }
+    timer = window.setTimeout(fallback, 20000);
+    open(container).catch(fallback);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      changeStyle.current = undefined;
+      instance.current = null;
+      current?.remove();
+    };
+  }, [hosted, onPick]);
 
   useEffect(() => {
     const map = readyMap;
     if (!map || map !== instance.current) return;
     setDrawn(false);
     map.removeFeatureState({ source: "shapes" });
-    (map.getSource("shapes") as maplibregl.GeoJSONSource).setData(
-      shapesFor(data),
-    );
-    fit(map, data);
+    overlay(map, "shapes")?.setData(shapesFor(data));
+    if (camera.current) {
+      map.setRenderWorldCopies(camera.current.renderWorldCopies);
+      map.jumpTo(camera.current);
+      camera.current = null;
+    } else fit(map, data);
     // Source tiling runs in a worker. Wait for its first complete render
     // before allowing the user to save an image of this dataset.
     function rendered() {
       setDrawn(true);
     }
+    if (!(map instanceof maplibregl.Map)) return;
     map.once("idle", rendered);
     return () => {
       map.off("idle", rendered);
@@ -453,7 +597,7 @@ function InteractiveMap({
   useEffect(() => {
     const map = readyMap;
     if (!map || map !== instance.current) return;
-    (map.getSource("original") as maplibregl.GeoJSONSource).setData(
+    overlay(map, "original")?.setData(
       originals?.length
         ? {
             type: "Feature",
@@ -467,13 +611,19 @@ function InteractiveMap({
   useEffect(() => {
     const map = readyMap;
     if (!map || map !== instance.current) return;
+    const visibility = showOriginal ? "visible" : "none";
+    if (!originals) return;
+    // Both renderers support visibility, with different generic overloads.
+    const layers: {
+      setLayoutProperty(
+        id: string,
+        key: "visibility",
+        value: "visible" | "none",
+      ): unknown;
+    } = map;
     for (const layer of ["original-outline", "original-points"])
-      map.setLayoutProperty(
-        layer,
-        "visibility",
-        showOriginal ? "visible" : "none",
-      );
-  }, [showOriginal, readyMap]);
+      layers.setLayoutProperty(layer, "visibility", visibility);
+  }, [showOriginal, readyMap, originals]);
 
   useEffect(() => {
     const map = readyMap;
@@ -492,7 +642,8 @@ function InteractiveMap({
     if (selection.zoom)
       fit(map, { type: "FeatureCollection", features: [feature] }, true);
     return () => {
-      if (instance.current === map) map.removeFeatureState(target, "selected");
+      if (instance.current === map && overlay(map, "shapes"))
+        map.removeFeatureState(target, "selected");
     };
   }, [selection, readyMap, data]);
 
@@ -513,6 +664,32 @@ function InteractiveMap({
       data-expanded={expanded || undefined}
       className="map-stage group/map min-w-0 text-sm text-slate-700"
     >
+      {token?.startsWith("pk.") && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-2">
+          <fieldset
+            className="flex gap-1 rounded-lg bg-slate-100 p-1"
+            aria-label="Basemap"
+          >
+            {(["Local", "Streets", "Satellite"] as const).map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={name === basemap}
+                disabled={!readyMap && name !== "Local"}
+                className="btn btn-ghost btn-sm aria-pressed:bg-white aria-pressed:text-emerald-800 aria-pressed:shadow-sm"
+                onClick={() => chooseMap(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </fieldset>
+          <p role="status" className="text-xs text-slate-600">
+            {mapError
+              ? "Mapbox unavailable. Returned to Local."
+              : "Streets and Satellite share the viewed area with Mapbox."}
+          </p>
+        </div>
+      )}
       <div className="map-surface relative bg-slate-100">
         <div ref={host} className="size-full" />
         {readyMap ? (
@@ -539,15 +716,17 @@ function InteractiveMap({
                 <ViewfinderCircleIcon className="hidden size-4 min-[360px]:block" />
                 Fit all
               </button>
-              <button
-                type="button"
-                className="btn btn-sm bg-white"
-                disabled={!drawn}
-                onClick={download}
-              >
-                <ArrowDownTrayIcon className="hidden size-4 min-[360px]:block" />
-                Save PNG
-              </button>
+              {!hosted && (
+                <button
+                  type="button"
+                  className="btn btn-sm bg-white"
+                  disabled={!drawn}
+                  onClick={download}
+                >
+                  <ArrowDownTrayIcon className="hidden size-4 min-[360px]:block" />
+                  Save PNG
+                </button>
+              )}
             </div>
             <div className="absolute top-3 right-2 flex flex-col items-end gap-2 sm:right-3">
               <button
@@ -584,9 +763,11 @@ function InteractiveMap({
                 <MagnifyingGlassMinusIcon className="size-5" />
               </button>
             </div>
-            <p className="pointer-events-none absolute right-2 bottom-2 rounded bg-white/85 px-1.5 py-0.5 text-[0.6875rem] text-slate-600 sm:text-xs">
-              MapLibre GL · Natural Earth
-            </p>
+            {!hosted && (
+              <p className="pointer-events-none absolute right-2 bottom-2 rounded bg-white/85 px-1.5 py-0.5 text-[0.6875rem] text-slate-600 sm:text-xs">
+                MapLibre GL · Natural Earth
+              </p>
+            )}
             {children}
             {exportError && (
               <p
