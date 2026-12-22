@@ -15,6 +15,10 @@ How many people across Slovenia could point to a crossing that shaped their dail
 
 [IPoP](https://www.ipop.si/en/about-us/) and its partners in Slovenia’s Coalition for Sustainable Transport Policy gave people a map to answer that question. Between October 22 and November 25, 2026, pedestrians and cyclists submitted **more than 2,150 reports** through Mapperoni for the [Semafor brez for! campaign](https://prometnapolitika.si/kampanja/semafor-brez-for/).
 
+![Blue markers show reports across Slovenia, with the largest cluster around Ljubljana.](/images/blog/slovenia-traffic-light-map/nation.webp)
+
+*The coalition’s [interactive results map](https://prometnapolitika.si/karta/semafor-brez-for/) groups Mapperoni reports by location. Larger circles indicate more reports.*
+
 ## What happens when you try to cross?
 
 On a school route in Ljubljana, the team timed 90 seconds of red and just 12 seconds of green. In Kranj, they recorded 100 seconds of red and seven seconds of green at one crossing.
@@ -29,8 +33,6 @@ The map survey offered five choices.
 - I can’t tell whether the button registered my press.
 - Drivers get a green light before I do.
 
-That distinction matters. Imagine two people reporting the same push button. One can’t tell if it works. The other arrives just as cars start moving and has to wait a full cycle because nobody pressed it earlier. A light confirming the button press might help the first person. The second would still miss their turn.
-
 ## From 400 reports in two days to more than 2,150
 
 Blaž Gamse of IPoP told us he had the Mapperoni survey ready in a couple of hours. The team launched the campaign with a press conference. A prominent news feature followed on day two, and by then the map already had around 400 entries. Radio coverage and short videos from social media creators helped spread the invitation.
@@ -44,6 +46,12 @@ The final count measures reports, not unique traffic lights or individual partic
 ## What the team learned from repeated pins
 
 Gamse reviewed submissions daily to remove incomplete or accidental entries. The team [exported the map data](/docs/export-data) and used GIS software to group nearby points and filter reports by problem across Slovenia.
+
+Take one intersection in central Maribor. Five reports came from pedestrians and one from a cyclist. Three of the pedestrians flagged a long wait for green. The cyclist couldn’t tell whether the button had registered a press.
+
+![The Maribor map popup summarizes six reports at one intersection.](/images/blog/slovenia-traffic-light-map/detail.webp)
+
+*All six reports said the problem made the crossing feel less safe. [Explore central Maribor on the coalition’s map](https://prometnapolitika.si/karta/semafor-brez-for/#15/46.5603/15.6470).*
 
 For a future survey, Gamse suggested a way to endorse an existing report. Someone who shares a neighbor’s frustration could add a vote in one tap, while someone with a different experience could still leave a separate pin. That would make it easier to tell where people agree and where a crossing needs a closer look.
 
