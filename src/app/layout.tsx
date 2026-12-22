@@ -21,6 +21,7 @@ const lexend = localFont({
 });
 
 export const metadata: Metadata = {
+  robots: process.env.VERCEL_ENV === "preview" ? { index: false } : undefined,
   metadataBase: new URL("https://www.mapperoni.com"),
   title: {
     template: "%s | Mapperoni",

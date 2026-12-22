@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 354" width="620" height="354" role="img" aria-labelledby="title description">
+  <title id="title">Five municipalities with the most reports</title>
+  <desc id="description">Ljubljana 1,344, Maribor 251, Kranj 106, Novo mesto 59, Domžale 43. Source: KTPP, December 21, 2026.</desc>
+  <rect width="620" height="354" rx="18" fill="#f0f9ff"/>
+  <g font-family="Arial, sans-serif" font-size="22" fill="#0c314b">
+    <text x="24" y="44" font-size="26" font-weight="bold">Five municipalities with the most reports</text>
+    <g transform="translate(24 0)">
+      <text y="97">Ljubljana</text>
+      <text y="145">Maribor</text>
+      <text y="193">Kranj</text>
+      <text y="241">Novo mesto</text>
+      <text y="289">Domžale</text>
+    </g>
+    <g transform="translate(168 0)" fill="#0369a1">
+      <rect y="76" width="336" height="26" rx="3"/>
+      <rect y="124" width="62.75" height="26" rx="3"/>
+      <rect y="172" width="26.5" height="26" rx="3"/>
+      <rect y="220" width="14.75" height="26" rx="3"/>
+      <rect y="268" width="10.75" height="26" rx="3"/>
+    </g>
+    <g text-anchor="end" font-weight="bold" transform="translate(596 0)">
+      <text y="97">1,344</text>
+      <text y="145">251</text>
+      <text y="193">106</text>
+      <text y="241">59</text>
+      <text y="289">43</text>
+    </g>
+    <text x="24" y="330" font-size="18" fill="#475569">Semafor brez for!   ·   KTPP, December 21, 2026</text>
+  </g>
+</svg>

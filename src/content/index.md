@@ -68,6 +68,8 @@ Collaborative and crowd-sourced mapping involves asking a bunch of people to mar
 - Community Mapping
 - Multiplayer Mapping
 
+See how Slovenian planners used [participatory mapping to study pedestrian and cycling delays](/blog/participatory-mapping-slovenia) across 61 municipalities.
+
 ## Get Started
 
 {% quick-links %}

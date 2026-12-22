@@ -47,7 +47,16 @@ export function BlogPost({
             <span>
               By{" "}
               <span className="font-medium text-slate-700">
-                {frontmatter.author}
+                {frontmatter.authorUrl ? (
+                  <a
+                    className="underline underline-offset-2"
+                    href={frontmatter.authorUrl}
+                  >
+                    {frontmatter.author}
+                  </a>
+                ) : (
+                  frontmatter.author
+                )}
               </span>
               {frontmatter.authorRole && `, ${frontmatter.authorRole}`}
             </span>
