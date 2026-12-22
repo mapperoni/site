@@ -41,7 +41,7 @@ This repository, including the Mapperoni website and its documentation, is licen
 
 The directory at [/tools](http://localhost:3000/tools) and each tool page are generated from `src/app/tools/_lib/catalog.ts`. It also supplies the sitemap, related links and social cards. File operations run in a worker through `_lib/engine.ts`. The interactive calculators live in `_calculators` and `_surveys`. Add examples and test edge cases in `tests/tools` when changing a conversion or calculation.
 
-Keep file contents and coordinates out of requests, URLs and analytics. Use a regular anchor to cross between the main site and the tools so each loads its own scripts and security policy. Inside the tools, Next.js navigation lets a visitor pass a single result to another tool in memory. Previews load Mapbox GL JS on demand and use bundled Natural Earth outlines from `world-atlas`.
+Keep file contents and coordinates out of requests, URLs and analytics. Use a regular anchor to cross between the main site and the tools so each loads its own scripts and security policy. Inside the tools, Next.js navigation lets a visitor pass a single result to another tool in memory. Previews load MapLibre GL JS on demand and use bundled Natural Earth outlines from `world-atlas`.
 
 History holds up to 20 outputs or 48 MiB in the current tab. File results, saved map images and calculator results that people explicitly save, copy or download are eligible. Only “Remember on this device” enables saving these outputs in IndexedDB. The localStorage change token lets other tabs refresh their lists without storing filenames or coordinates there. History can include output attributes and exact coordinates. Leave raw inputs, source overlays and form state out of history.
 

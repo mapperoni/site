@@ -289,12 +289,13 @@ export const catalog = {
     description:
       "Explore points, paths and polygons on an interactive map. Inspect attributes, find a feature and save a map image.",
     group: "prepare",
-    keywords: "render preview visualizer online map table mapbox gis png image",
+    keywords:
+      "render preview visualizer online map table maplibre gis png image",
     action: "View GeoJSON",
     how: "Open a GeoJSON file or paste a feature. Pan and zoom the map, select a shape to inspect its fields or use the table to find a feature by value. Save a PNG when you need a quick illustration.",
     question: "Is the map private?",
     answer:
-      "Mapbox GL draws your features against a bundled, low-detail world outline. It makes no requests for street tiles, so viewing a small area does not disclose its location to a tile provider. You can inspect the table even without WebGL.",
+      "MapLibre GL draws your features against a bundled, low-detail world outline. It makes no requests for street tiles, so viewing a small area does not disclose its location to a tile provider. You can inspect the table even without WebGL.",
     related: ["geojson-validator", "geojson-to-csv", "geojson-measurements"],
   },
   "geojson-validator": {

@@ -3,7 +3,7 @@ import { feature } from "topojson-client";
 import type { Topology } from "topojson-specification";
 
 // The atlas stitches islands and coastlines across the 180th meridian for
-// spherical projections. Mapbox clips and wraps them from planar coordinates.
+// spherical projections. MapLibre clips and wraps them from planar coordinates.
 // Only normalize the bundled background. A user's wide rectangle is intentional.
 function unwrap(ring: Position[]) {
   const first = ring[0];

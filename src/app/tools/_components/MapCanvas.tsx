@@ -9,7 +9,7 @@ import {
   ViewfinderCircleIcon,
 } from "@heroicons/react/20/solid";
 import type { FeatureCollection, Geometry, MultiLineString } from "geojson";
-import mapboxgl from "mapbox-gl";
+import maplibregl from "maplibre-gl";
 import {
   type ReactNode,
   useCallback,
@@ -31,20 +31,20 @@ import { CopyButton, downloadBlob } from "./Actions";
 import { ExtentDiagram } from "./ExtentDiagram";
 import { useHistory } from "./History";
 
-import "mapbox-gl/dist/mapbox-gl.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 
 // Small local GeoJSON sources do not need a worker per CPU core.
-mapboxgl.workerCount = Math.min(mapboxgl.workerCount, 2);
+maplibregl.setWorkerCount(Math.min(maplibregl.getWorkerCount(), 2));
 const world = countryOutlines(countries as unknown as Topology);
 const interactiveLayers = ["points", "paths", "edges", "areas"];
-const selected: mapboxgl.Expression = [
+const selected: maplibregl.ExpressionSpecification = [
   "boolean",
   ["feature-state", "selected"],
   false,
 ];
 
 function shapesFor(data: Collection) {
-  // Only coordinates and a local row number enter Mapbox's source and worker.
+  // Only coordinates and a local row number enter MapLibre's source and worker.
   const shapes: FeatureCollection<Geometry> = {
     type: "FeatureCollection",
     features: [],
@@ -59,7 +59,7 @@ function shapesFor(data: Collection) {
 
 const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
 
-function localStyle(): mapboxgl.Style {
+function localStyle(): maplibregl.StyleSpecification {
   return {
     version: 8,
     sources: {
@@ -171,7 +171,7 @@ function localStyle(): mapboxgl.Style {
 
 // A sparse local coordinate grid gives context even at street-level zooms,
 // where the bundled outlines contain little detail.
-function updateGrid(map: mapboxgl.Map) {
+function updateGrid(map: maplibregl.Map) {
   const bounds = map.getBounds();
   const lines: MultiLineString = { type: "MultiLineString", coordinates: [] };
   const west = bounds.getWest();
@@ -198,14 +198,14 @@ function updateGrid(map: mapboxgl.Map) {
         [right, y],
       ]);
   }
-  (map.getSource("grid") as mapboxgl.GeoJSONSource).setData({
+  (map.getSource("grid") as maplibregl.GeoJSONSource).setData({
     type: "Feature",
     properties: {},
     geometry: lines,
   });
 }
 
-function fit(map: mapboxgl.Map, data: Collection, focus = false) {
+function fit(map: maplibregl.Map, data: Collection, focus = false) {
   const box = cameraExtent(data);
   if (!box.count) return;
   map.setRenderWorldCopies(box.east > 180 || box.west === 180);
@@ -302,10 +302,10 @@ function InteractiveMap({
   const host = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [showOriginal, setShowOriginal] = useState(true);
-  const instance = useRef<mapboxgl.Map | null>(null);
+  const instance = useRef<maplibregl.Map | null>(null);
   // An effect can reconnect with the previous render's state. Apply changes
   // only to the current instance after its own style has loaded.
-  const [readyMap, setReadyMap] = useState<mapboxgl.Map | null>(null);
+  const [readyMap, setReadyMap] = useState<maplibregl.Map | null>(null);
   const [exportError, setExportError] = useState(false);
   const [drawn, setDrawn] = useState(false);
   const [center, setCenter] = useState("");
@@ -350,26 +350,30 @@ function InteractiveMap({
     if (!container) return;
     setReadyMap(null);
     setDrawn(false);
-    let map: mapboxgl.Map;
+    let map: maplibregl.Map;
     try {
-      if (!mapboxgl.supported()) return unavailable();
-      map = new mapboxgl.Map({
+      map = new maplibregl.Map({
         container,
         style: localStyle(),
         attributionControl: false,
-        preserveDrawingBuffer: true,
+        canvasContextAttributes: {
+          preserveDrawingBuffer: true,
+          antialias: true,
+        },
         renderWorldCopies: false,
         dragRotate: false,
         touchPitch: false,
         scrollZoom: false,
-        antialias: true,
       });
     } catch {
       return unavailable();
     }
     instance.current = map;
     map.touchZoomRotate.disableRotation();
-    map.addControl(new mapboxgl.ScaleControl({ maxWidth: 74 }), "bottom-left");
+    map.addControl(
+      new maplibregl.ScaleControl({ maxWidth: 74 }),
+      "bottom-left",
+    );
     map.once("error", unavailable);
     map.once("webglcontextlost", unavailable);
     const timer = window.setTimeout(unavailable, 20_000);
@@ -385,7 +389,7 @@ function InteractiveMap({
       }
       updateViewport();
       map.on("moveend", updateViewport);
-      function hit(point: mapboxgl.Point) {
+      function hit(point: maplibregl.Point) {
         return map.queryRenderedFeatures(
           [
             [point.x - 4, point.y - 4],
@@ -411,7 +415,7 @@ function InteractiveMap({
       window.clearTimeout(timer);
       observer.disconnect();
       instance.current = null;
-      // Mapbox deliberately loses the old context during remove(). Its
+      // MapLibre deliberately loses the old context during remove(). Its
       // asynchronous event must not hide a replacement map.
       map.off("webglcontextlost", unavailable);
       map.off("error", unavailable);
@@ -424,7 +428,7 @@ function InteractiveMap({
     if (!map || map !== instance.current) return;
     setDrawn(false);
     map.removeFeatureState({ source: "shapes" });
-    (map.getSource("shapes") as mapboxgl.GeoJSONSource).setData(
+    (map.getSource("shapes") as maplibregl.GeoJSONSource).setData(
       shapesFor(data),
     );
     fit(map, data);
@@ -442,7 +446,7 @@ function InteractiveMap({
   useEffect(() => {
     const map = readyMap;
     if (!map || map !== instance.current) return;
-    (map.getSource("original") as mapboxgl.GeoJSONSource).setData(
+    (map.getSource("original") as maplibregl.GeoJSONSource).setData(
       originals?.length
         ? {
             type: "Feature",
@@ -574,7 +578,7 @@ function InteractiveMap({
               </button>
             </div>
             <p className="pointer-events-none absolute right-2 bottom-2 rounded bg-white/85 px-1.5 py-0.5 text-[0.6875rem] text-slate-600 sm:text-xs">
-              Mapbox GL · Natural Earth
+              MapLibre GL · Natural Earth
             </p>
             {children}
             {exportError && (
