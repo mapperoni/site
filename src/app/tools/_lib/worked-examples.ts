@@ -71,6 +71,10 @@ export const examples = {
     title: "Check the decoding precision",
     text: "Decode the example at five decimal places. The result is a line with three positions near longitude -122.48 and latitude 37.77. At six decimal places the same string starts near -12.25, 3.78.",
   },
+  "kml-viewer": {
+    title: "Find a picnic spot in the sample KML",
+    text: "Choose Use example to open a park map. Search for Picnic table and select its row to see the longitude and latitude. Zoom out to check whether the point falls inside the Meadow polygon. Save PNG captures the current map view.",
+  },
   "geojson-viewer": {
     title: "Find a feature by attribute",
     text: "Open the example and search for Repair. The Footpath feature has that condition. Select it to locate the line on the map and check its inspection year before saving an image.",

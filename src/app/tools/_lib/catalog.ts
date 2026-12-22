@@ -11,6 +11,7 @@ export type Group = keyof typeof groups;
 
 type Guide = {
   name: string;
+  searchTitle: string;
   description: string;
   group: Group;
   keywords?: string;
@@ -24,6 +25,7 @@ type Guide = {
 export const catalog = {
   "csv-to-geojson": {
     name: "CSV to GeoJSON converter",
+    searchTitle: "CSV to GeoJSON Converter – Latitude & Longitude",
     description:
       "Turn spreadsheet rows into map features using latitude and longitude columns or an existing GeoJSON geometry column.",
     group: "convert",
@@ -37,6 +39,7 @@ export const catalog = {
   },
   "geojson-to-csv": {
     name: "GeoJSON to CSV converter",
+    searchTitle: "GeoJSON to CSV Converter for Excel & Sheets",
     description:
       "Open map features in Excel or Sheets with one row per feature, separate point coordinates and a column for the full geometry.",
     group: "convert",
@@ -50,6 +53,7 @@ export const catalog = {
   },
   "csv-to-kml": {
     name: "CSV to KML converter",
+    searchTitle: "CSV to KML Converter for Google Earth",
     description:
       "Make Google Earth placemarks from a CSV or spreadsheet. Choose coordinates and a label column, then download a KML file.",
     group: "convert",
@@ -64,6 +68,7 @@ export const catalog = {
   },
   "kml-to-csv": {
     name: "KML to CSV converter",
+    searchTitle: "KML to CSV Converter – Open KML & KMZ in Excel",
     description:
       "Extract placemarks, coordinates and attributes from a Google Earth KML or KMZ file into a spreadsheet-ready CSV.",
     group: "convert",
@@ -74,10 +79,11 @@ export const catalog = {
     question: "Where are the coordinates of a line or polygon?",
     answer:
       "The latitude and longitude columns are for single points. The geometry_geojson column stores the full shape for each feature, including every vertex in a line or polygon.",
-    related: ["csv-to-kml", "kml-to-geojson", "geojson-to-csv"],
+    related: ["csv-to-kml", "kml-to-geojson", "kml-viewer"],
   },
   "bulk-coordinate-converter": {
     name: "Bulk coordinate converter for CSV",
+    searchTitle: "Bulk Coordinate Converter – CSV, UTM, DMS & Lat/Lon",
     description:
       "Convert a spreadsheet of locations between decimal degrees, DMS, UTM and Web Mercator. Download the original rows with new coordinate columns.",
     group: "convert",
@@ -92,6 +98,7 @@ export const catalog = {
   },
   "kml-to-geojson": {
     name: "KML to GeoJSON converter",
+    searchTitle: "KML to GeoJSON Converter – KML & KMZ Files",
     description:
       "Convert Google Earth KML or KMZ placemarks, paths and boundaries into a GeoJSON file for GIS software.",
     group: "convert",
@@ -101,10 +108,11 @@ export const catalog = {
     question: "Will the converter fetch linked files?",
     answer:
       "No. Conversion uses only the document you provide. Network links and external images stay unloaded. A GeoJSON layer describes features and cannot reproduce a Google Earth tour or a 3D scene.",
-    related: ["geojson-to-kml", "kml-to-csv", "shapefile-to-geojson"],
+    related: ["geojson-to-kml", "kml-to-csv", "kml-viewer"],
   },
   "geojson-to-kml": {
     name: "GeoJSON to KML converter",
+    searchTitle: "GeoJSON to KML Converter for Google Earth",
     description:
       "Create a KML file of placemarks, routes and areas that you can open in Google Earth.",
     group: "convert",
@@ -114,10 +122,11 @@ export const catalog = {
     question: "How are feature attributes saved?",
     answer:
       "KML uses text for extended data. Numbers and structured values may come back as strings if you convert the KML again. Keep the original GeoJSON when the exact data types matter.",
-    related: ["kml-to-geojson", "geojson-to-gpx", "geojson-property-editor"],
+    related: ["kml-viewer", "kml-to-geojson", "geojson-to-gpx"],
   },
   "shapefile-to-geojson": {
     name: "Shapefile to GeoJSON converter",
+    searchTitle: "Shapefile to GeoJSON Converter – SHP ZIP to WGS 84",
     description:
       "Read a zipped Esri Shapefile and convert its shapes and attributes to GeoJSON in WGS 84.",
     group: "convert",
@@ -131,6 +140,7 @@ export const catalog = {
   },
   "geojson-to-shapefile": {
     name: "GeoJSON to Shapefile converter",
+    searchTitle: "GeoJSON to Shapefile Converter – Download SHP ZIP",
     description:
       "Download an Esri Shapefile ZIP with shapes, a shape index, a UTF-8 attribute table and WGS 84 projection files for QGIS or ArcGIS.",
     group: "convert",
@@ -148,6 +158,7 @@ export const catalog = {
   },
   "gpx-to-geojson": {
     name: "GPX to GeoJSON converter",
+    searchTitle: "GPX to GeoJSON Converter – GPS Tracks & Waypoints",
     description:
       "Turn GPS tracks, routes and waypoints into GeoJSON features for a map or spatial analysis.",
     group: "convert",
@@ -161,6 +172,7 @@ export const catalog = {
   },
   "geojson-to-gpx": {
     name: "GeoJSON to GPX converter",
+    searchTitle: "GeoJSON to GPX Converter – Tracks & Waypoints",
     description:
       "Save points as waypoints and lines as GPS tracks in a GPX file for navigation apps and handheld devices.",
     group: "convert",
@@ -174,6 +186,7 @@ export const catalog = {
   },
   "tcx-to-geojson": {
     name: "TCX to GeoJSON converter",
+    searchTitle: "TCX to GeoJSON Converter for Garmin GPS Tracks",
     description:
       "Extract GPS tracks from Garmin Training Center XML activity files for use in a GIS or map viewer.",
     group: "convert",
@@ -187,6 +200,7 @@ export const catalog = {
   },
   "wkt-to-geojson": {
     name: "WKT to GeoJSON converter",
+    searchTitle: "WKT to GeoJSON Converter – Well-Known Text",
     description:
       "Convert Well-Known Text geometries from a spatial database into GeoJSON, one shape or a batch at a time.",
     group: "convert",
@@ -200,6 +214,7 @@ export const catalog = {
   },
   "geojson-to-wkt": {
     name: "GeoJSON to WKT converter",
+    searchTitle: "GeoJSON to WKT Converter for PostGIS & QGIS",
     description:
       "Get Well-Known Text for each GeoJSON feature to use in spatial SQL, QGIS or PostGIS.",
     group: "convert",
@@ -213,6 +228,7 @@ export const catalog = {
   },
   "topojson-to-geojson": {
     name: "TopoJSON to GeoJSON converter",
+    searchTitle: "TopoJSON to GeoJSON Converter – Expand Map Layers",
     description:
       "Expand shared TopoJSON arcs into GeoJSON features that you can inspect and use in other mapping tools.",
     group: "convert",
@@ -226,6 +242,7 @@ export const catalog = {
   },
   "geojson-to-topojson": {
     name: "GeoJSON to TopoJSON converter",
+    searchTitle: "GeoJSON to TopoJSON Converter for Web Maps",
     description:
       "Build a topology from a GeoJSON layer and reuse shared boundary arcs for web maps and D3.",
     group: "convert",
@@ -239,6 +256,7 @@ export const catalog = {
   },
   "polyline-encoder-decoder": {
     name: "Polyline encoder & decoder",
+    searchTitle: "Polyline Encoder & Decoder – Google & Mapbox Routes",
     description:
       "Decode an encoded Google or Mapbox route to GeoJSON, or encode a LineString with five or six decimal places.",
     group: "convert",
@@ -250,8 +268,24 @@ export const catalog = {
       "A string encoded with six decimals and read with five scales the coordinates by ten. Switch the precision and try again. Encoding stores a 2D path with no names, times or elevation.",
     related: ["geojson-to-gpx", "distance-calculator", "geojson-viewer"],
   },
+  "kml-viewer": {
+    name: "KML viewer",
+    searchTitle: "Free KML Viewer – Open KML & KMZ Files Online",
+    description:
+      "Open KML and KMZ files on an interactive map without Google Earth. Search placemarks, inspect paths and polygons, and save a PNG or GeoJSON file.",
+    group: "prepare",
+    keywords:
+      "kmz viewer visualizer preview open google earth my maps keyhole markup language",
+    action: "View on map",
+    how: "Drop a .kml or .kmz file up to 12 MB, or paste KML text and choose View on map. Select a shape to read its attributes. Search the table by name or value and select a row to zoom to that feature.",
+    question: "Can I open a KMZ without unzipping it?",
+    answer:
+      "Yes. A KMZ is a ZIP archive containing KML and sometimes images or other files. The viewer opens the KML in your browser. If there are several KML files, it uses doc.kml at the top level. To view another layer, extract that file and open it separately.",
+    related: ["kml-to-csv", "kml-to-geojson", "geojson-viewer"],
+  },
   "geojson-viewer": {
     name: "GeoJSON viewer",
+    searchTitle: "Free GeoJSON Viewer – Interactive Map & Table",
     description:
       "Explore points, paths and polygons on an interactive map. Inspect attributes, find a feature and save a map image.",
     group: "prepare",
@@ -265,6 +299,7 @@ export const catalog = {
   },
   "geojson-validator": {
     name: "GeoJSON validator & formatter",
+    searchTitle: "GeoJSON Validator & Formatter – Check Geometry",
     description:
       "Check JSON syntax, geometry structure, coordinate ranges and polygon rings. Download readable or compact GeoJSON.",
     group: "prepare",
@@ -278,6 +313,7 @@ export const catalog = {
   },
   "geojson-simplifier": {
     name: "GeoJSON simplifier",
+    searchTitle: "GeoJSON Simplifier – Reduce Vertices & File Size",
     description:
       "Reduce vertices in paths and polygons with an adjustable tolerance. Compare vertex counts and file sizes.",
     group: "prepare",
@@ -291,6 +327,7 @@ export const catalog = {
   },
   "geojson-precision": {
     name: "GeoJSON precision reducer",
+    searchTitle: "Reduce GeoJSON Precision – Round Coordinates",
     description:
       "Round longitude and latitude to a chosen number of decimal places and shrink a GeoJSON file while keeping feature properties.",
     group: "prepare",
@@ -308,6 +345,7 @@ export const catalog = {
   },
   "merge-geojson": {
     name: "Merge GeoJSON files",
+    searchTitle: "Merge GeoJSON Files into One FeatureCollection",
     description:
       "Combine several GeoJSON layers into one FeatureCollection while keeping properties and feature order.",
     group: "prepare",
@@ -321,6 +359,7 @@ export const catalog = {
   },
   "geojson-property-editor": {
     name: "GeoJSON property editor",
+    searchTitle: "GeoJSON Property Editor – Remove Fields & IDs",
     description:
       "Remove sensitive fields, feature IDs or all attributes from a layer before sharing a copy.",
     group: "prepare",
@@ -335,6 +374,7 @@ export const catalog = {
   },
   "join-csv-files": {
     name: "Join CSV files by column",
+    searchTitle: "Join CSV Files by Column – Match Rows by ID",
     description:
       "Match spreadsheet rows by a common key. Connect map features to survey responses or look up names from a second table.",
     group: "prepare",
@@ -348,6 +388,7 @@ export const catalog = {
   },
   "geojson-measurements": {
     name: "GeoJSON area & length calculator",
+    searchTitle: "GeoJSON Area, Perimeter & Length Calculator",
     description:
       "Measure polygon area, perimeter and line length for each feature. Export a table in metric or US customary units.",
     group: "measure",
@@ -362,6 +403,7 @@ export const catalog = {
   },
   "geojson-bounding-box": {
     name: "GeoJSON bounding box calculator",
+    searchTitle: "GeoJSON Bounding Box Calculator – Get Map Extent",
     description:
       "Get the west, south, east and north limits of a GeoJSON layer and export its rectangular extent.",
     group: "measure",
@@ -375,6 +417,7 @@ export const catalog = {
   },
   "count-points-in-polygons": {
     name: "Count points in polygons",
+    searchTitle: "Count Points in Polygons – GeoJSON Spatial Join",
     description:
       "Count observations in each district or study area and download the polygons with a new count field.",
     group: "measure",
@@ -389,6 +432,7 @@ export const catalog = {
   },
   "coordinate-converter": {
     name: "GPS coordinate converter",
+    searchTitle: "GPS Coordinate Converter – Lat/Lon, DMS & UTM",
     description:
       "Convert latitude and longitude between decimal degrees, DMS, UTM and Web Mercator coordinates in WGS 84.",
     group: "coordinates",
@@ -405,6 +449,7 @@ export const catalog = {
   },
   "distance-calculator": {
     name: "Distance between two coordinates",
+    searchTitle: "Distance Calculator Between Two GPS Coordinates",
     description:
       "Calculate great-circle distance, compass bearings and the midpoint between two GPS coordinates.",
     group: "coordinates",
@@ -422,6 +467,7 @@ export const catalog = {
   },
   "radius-map-generator": {
     name: "GeoJSON circle generator",
+    searchTitle: "Radius Map Generator – Draw a GeoJSON Circle",
     description:
       "Create a radius around a GPS position and download a polygon for a study area or distance buffer.",
     group: "coordinates",
@@ -438,6 +484,7 @@ export const catalog = {
   },
   "geohash-converter": {
     name: "Geohash encoder & decoder",
+    searchTitle: "Geohash Encoder & Decoder – GPS Coordinates",
     description:
       "Encode GPS coordinates as a geohash or decode a geohash to its center, bounds and a GeoJSON cell.",
     group: "coordinates",
@@ -454,6 +501,7 @@ export const catalog = {
   },
   "map-tile-calculator": {
     name: "XYZ & TMS map tile calculator",
+    searchTitle: "Map Tile Calculator – XYZ, TMS & Lat/Lon",
     description:
       "Find a tile from latitude, longitude and zoom, or convert tile numbers into geographic bounds and GeoJSON.",
     group: "coordinates",
@@ -470,6 +518,7 @@ export const catalog = {
   },
   "map-scale-calculator": {
     name: "Map scale calculator",
+    searchTitle: "Map Scale Calculator – Scale Ratio & Distance",
     description:
       "Convert between printed map distance, real-world ground distance and scale ratios using metric or imperial units.",
     group: "coordinates",
@@ -486,6 +535,7 @@ export const catalog = {
   },
   "sample-size-calculator": {
     name: "Survey sample size calculator",
+    searchTitle: "Survey Sample Size Calculator – Free Online",
     description:
       "Estimate how many completed responses you need for a target margin of error and confidence level.",
     group: "surveys",
@@ -502,6 +552,7 @@ export const catalog = {
   },
   "margin-of-error-calculator": {
     name: "Margin of error calculator",
+    searchTitle: "Survey Margin of Error & Confidence Interval Calculator",
     description:
       "Estimate a confidence interval for a survey percentage using the number of completed responses and population size.",
     group: "surveys",
@@ -518,6 +569,7 @@ export const catalog = {
   },
   "survey-response-rate-calculator": {
     name: "Survey response rate calculator",
+    searchTitle: "Survey Response Rate & Invitation Calculator",
     description:
       "Calculate a completion rate for invited participants and plan how many invitations a future survey needs.",
     group: "surveys",

@@ -40,6 +40,7 @@ const icons = {
   "csv-to-kml": MapPinIcon,
   "kml-to-csv": TableCellsIcon,
   "bulk-coordinate-converter": GlobeAltIcon,
+  "kml-viewer": MapIcon,
   "kml-to-geojson": GlobeAltIcon,
   "geojson-to-kml": MapPinIcon,
   "shapefile-to-geojson": ServerStackIcon,
@@ -94,24 +95,32 @@ export function Icon({ slug }: { slug: Slug }) {
 
 export function ProductLink() {
   return (
-    <aside className="mt-10 flex flex-col items-start gap-4 border-t border-slate-200 py-9 text-sm sm:flex-row sm:items-center sm:justify-between">
+    <aside className="mt-10 mb-9 flex flex-col items-start gap-4 rounded-2xl border border-emerald-900/10 bg-emerald-50 p-6 text-sm leading-6 text-emerald-950 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 className="font-display text-lg font-medium text-slate-900">
-          Need to collect new data?
-        </h2>
-        <p className="mt-1 text-slate-600">
-          Mapperoni’s survey builder lets people drop pins and answer questions
-          about each place.
+        <p className="font-medium">
+          These tools are maintained by the{" "}
+          <a href={site} className="font-semibold underline underline-offset-2">
+            Mapperoni team
+          </a>{" "}
+          as a free resource for the community.
+        </p>
+        <p>
+          Mapperoni.com is a survey tool and form builder for collecting
+          geographic data.
         </p>
         <a
-          className="mt-3 inline-block text-xs text-slate-600 underline underline-offset-2 hover:text-emerald-800"
+          className="mt-2 inline-block text-xs text-slate-600 underline underline-offset-2 hover:text-emerald-800"
           href="/tools/notices.txt"
         >
           Open-source notices
         </a>
       </div>
-      <a href="/" className="btn btn-neutral shrink-0">
-        Explore Mapperoni <ArrowRightIcon className="size-4" />
+      <a
+        href={site}
+        className="btn btn-neutral shrink-0"
+        aria-label="Learn more about Mapperoni"
+      >
+        Learn more <ArrowRightIcon className="size-4" />
       </a>
     </aside>
   );

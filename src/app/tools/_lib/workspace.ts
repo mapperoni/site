@@ -71,6 +71,7 @@ export function inputDetails(slug: FileSlug) {
       ];
     case "shapefile-to-geojson":
       return [{ label: "Zipped Shapefile", accept: ".zip" }];
+    case "kml-viewer":
     case "kml-to-geojson":
     case "kml-to-csv":
       return [{ label: "KML or KMZ", accept: ".kml,.kmz,.xml" }];

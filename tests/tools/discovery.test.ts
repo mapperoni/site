@@ -41,6 +41,7 @@ test("direction, punctuation, aliases and category filters", () => {
     [".SHP to geo json", "shapefile-to-geojson"],
     ["GeoJSON to shape file", "geojson-to-shapefile"],
     ["bbox", "geojson-bounding-box"],
+    ["Open .kmz", "kml-viewer"],
     ["geo json viewer", "geojson-viewer"],
     ["distance calculator", "distance-calculator"],
     ["lat/lng", "coordinate-converter"],
@@ -74,6 +75,7 @@ test("picker routes resolve to existing tools, use the shortest path and match s
       const { matches, route: found } = search(routeTitle(route));
       const direct =
         input === "geojson" ||
+        (input === "kml" && output === "viewer") ||
         output === "geojson" ||
         isTool(`${input}-to-${output}`);
       assert.equal(!route.next, direct, routeTitle(route));
@@ -104,7 +106,7 @@ test("picker routes resolve to existing tools, use the shortest path and match s
 test("two-step examples in the guides work with the real converter outputs", async () => {
   for (const [from, to] of [
     ["csv", "shapefile"],
-    ["kml", "viewer"],
+    ["kml", "wkt"],
     ["shapefile", "csv"],
     ["gpx", "kml"],
     ["tcx", "gpx"],

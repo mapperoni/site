@@ -32,6 +32,7 @@ const steps: Partial<Record<Result["extension"], Step[]>> = {
   json: [{ slug: "topojson-to-geojson", name: "Convert TopoJSON to GeoJSON" }],
   gpx: [{ slug: "gpx-to-geojson", name: "Convert GPX to GeoJSON" }],
   kml: [
+    { slug: "kml-viewer", name: "Open in KML viewer" },
     { slug: "kml-to-geojson", name: "Convert KML to GeoJSON" },
     { slug: "kml-to-csv", name: "Convert KML to CSV" },
   ],

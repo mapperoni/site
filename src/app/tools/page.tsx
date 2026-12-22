@@ -1,3 +1,4 @@
+import { CopyButton } from "./_components/Actions";
 import {
   Icon,
   JsonLd,
@@ -11,8 +12,11 @@ import { groups, guide, slugs } from "./_lib/catalog";
 
 const name = "Free GIS & survey tools";
 const description =
-  "Convert GeoJSON, KML, Shapefiles and CSV, check coordinates and plan surveys. Free browser-based tools with no uploads or sign-up.";
-export const metadata = metadataFor(name, description);
+  "Open KML, KMZ and GeoJSON maps, convert GIS files, calculate distances and plan surveys. All tools run in your browser without uploads or sign-up.";
+export const metadata = metadataFor(
+  "Free Online GIS Tools, Map Viewers & Survey Calculators",
+  description,
+);
 
 export default function Tools() {
   const tools = slugs.map((slug) => {
@@ -88,6 +92,9 @@ export default function Tools() {
           </p>
         </div>
       </section>
+      <div className="mt-6">
+        <CopyButton text={`${site}/tools`} label="Copy directory link" />
+      </div>
       <ProductLink />
     </div>
   );

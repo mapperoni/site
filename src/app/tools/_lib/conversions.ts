@@ -45,6 +45,7 @@ export function routeFor(
   let next: FileSlug | undefined;
   if (source === "csv" && destination === "kml") first = "csv-to-kml";
   else if (source === "kml" && destination === "csv") first = "kml-to-csv";
+  else if (source === "kml" && destination === "viewer") first = "kml-viewer";
   else if (destination === "geojson") {
     if (source === "geojson") return;
     first = `${source}-to-geojson`;

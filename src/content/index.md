@@ -51,7 +51,7 @@ Mapperoni is not a good fit if you:
 
 ### Can I upload my own geodata to the map?
 
-Adding your own reference layers to surveys is in development. In the meantime, you can open a file in the free [GeoJSON viewer](/tools/geojson-viewer) to inspect shapes and attributes in your browser.
+Adding your own reference layers to surveys is in development. In the meantime, you can open a file in the free [GeoJSON viewer](/tools/geojson-viewer) or [KML and KMZ viewer](/tools/kml-viewer) to inspect shapes and attributes in your browser.
 
 ### Does it work for offline data collection?
 

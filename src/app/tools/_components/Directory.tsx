@@ -27,6 +27,7 @@ type Entry = {
 
 const shortcuts = {
   "geojson-viewer": "GeoJSON viewer",
+  "kml-viewer": "KML viewer",
   "coordinate-converter": "Coordinates",
   "sample-size-calculator": "Sample size",
 } satisfies Partial<Record<Slug, string>>;

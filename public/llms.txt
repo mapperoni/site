@@ -25,6 +25,7 @@ A project is a shareable survey. A map layer groups pins with the same set of qu
 - [Review responses and individual map features](https://www.mapperoni.com/docs/manage-data)
 - [Export CSV files with GeoJSON geometry and link pins to survey responses](https://www.mapperoni.com/docs/export-data)
 - [Free standalone mapping tools that run in the browser without an account](https://www.mapperoni.com/tools)
+- [Open KML and KMZ files, inspect placemarks and download GeoJSON](https://www.mapperoni.com/tools/kml-viewer)
 
 ## Hosting and support
 

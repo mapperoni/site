@@ -265,7 +265,9 @@ export default function FileTool({
               );
             setResult({ ...data.result, saved });
             const visual =
-              slug === "geojson-viewer" || slug === "geojson-bounding-box";
+              slug === "geojson-viewer" ||
+              slug === "kml-viewer" ||
+              slug === "geojson-bounding-box";
             setShowMap(visual);
             window.requestAnimationFrame(() => {
               if (visual) {
@@ -315,6 +317,8 @@ export default function FileTool({
       setRevision((v) => v + 1);
     }
     setSources(next);
+    if (slug === "kml-viewer" && next[0] instanceof File)
+      start("convert", next);
     if (inspectionNeeded.has(slug) && next.every((s) => s !== ""))
       start("inspect", next);
   }
@@ -343,7 +347,8 @@ export default function FileTool({
       update(["", file], true);
     else update([file, ...empty.slice(1)], true);
     if (slug === "geojson-viewer") start("convert", [file], saved);
-    else window.requestAnimationFrame(() => focusPanel(form.current));
+    else if (slug !== "kml-viewer")
+      window.requestAnimationFrame(() => focusPanel(form.current));
   });
 
   function focusPanel(target: HTMLElement | null) {
@@ -418,7 +423,7 @@ export default function FileTool({
             <h2 className={heading}>
               {details.length === 1 ? details[0].label : "Input files"}
             </h2>
-            {!hasInput && (
+            {!hasInput && slug !== "kml-viewer" && (
               <button
                 type="button"
                 className="btn btn-ghost btn-sm text-emerald-800"
@@ -534,7 +539,13 @@ export default function FileTool({
         >
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h2 className={heading} aria-live="polite">
-              {busy ? "Processing…" : result ? "Result ready" : "Result"}
+              {busy
+                ? "Processing…"
+                : result
+                  ? "Result ready"
+                  : slug === "kml-viewer"
+                    ? "Map preview"
+                    : "Result"}
             </h2>
             {result && (
               <HistoryAction
@@ -550,6 +561,61 @@ export default function FileTool({
               showMap={showMap}
               toggleMap={toggleMap}
             />
+          ) : slug === "kml-viewer" && !busy && !hasInput ? (
+            <div className="mt-4 text-center">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 320 164"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50"
+              >
+                <path
+                  d="M0 41H320 M0 82H320 M0 123H320 M80 0V164 M160 0V164 M240 0V164"
+                  stroke="#e2e8f0"
+                />
+                <path
+                  d="M94 19L234 44L194 144H74Z"
+                  fill="#b4e6d6"
+                  stroke="#047857"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M49 139L75 122L101 105L127 92L148 84L175 85L199 91L229 98"
+                  stroke="#0369a1"
+                  strokeWidth="3"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="169"
+                  cy="98"
+                  r="5"
+                  fill="#dc4d24"
+                  stroke="white"
+                  strokeWidth="2"
+                />
+                <g fontSize="11" fontWeight="500">
+                  <text x="124" y="59" fill="#064e3b">
+                    Meadow
+                  </text>
+                  <text x="25" y="109" fill="#075985">
+                    Footpath
+                  </text>
+                  <text x="175" y="115" fill="#334155">
+                    Picnic table
+                  </text>
+                </g>
+              </svg>
+              <p className="mt-4 mb-3">
+                Try a sample KML with a point, path and polygon.
+              </p>
+              <button
+                type="button"
+                className="btn btn-outline text-emerald-800"
+                onClick={() => start("example", [])}
+              >
+                <MapIcon className="size-4" /> Use example
+              </button>
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 py-8 text-center md:min-h-72">
               <DocumentCheckIcon className="size-9 text-slate-300" />

@@ -58,6 +58,8 @@ function requestedRoute(terms: string[]) {
 // For a broad query, show the general-purpose tool before specialized matches.
 const preferred = new Map<string, Slug>([
   ["map", "geojson-viewer"],
+  ["kml", "kml-viewer"],
+  ["kmz", "kml-viewer"],
   ["geojson", "geojson-viewer"],
   ["utm", "coordinate-converter"],
   ["dms", "coordinate-converter"],

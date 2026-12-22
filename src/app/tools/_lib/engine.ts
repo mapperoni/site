@@ -162,11 +162,12 @@ async function convert(
         ["Placemarks", collection.features.length],
       ]);
     }
+    case "kml-viewer":
     case "kml-to-geojson":
     case "gpx-to-geojson":
     case "tcx-to-geojson": {
       const format =
-        slug === "kml-to-geojson"
+        slug === "kml-to-geojson" || slug === "kml-viewer"
           ? "kml"
           : slug === "tcx-to-geojson"
             ? "tcx"

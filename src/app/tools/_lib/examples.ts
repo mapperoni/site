@@ -1,8 +1,9 @@
-import { exampleShapefile } from "./formats.ts";
+import type { Feature, LineString, Point, Polygon } from "geojson";
+import { exampleShapefile, writeKml } from "./formats.ts";
 import type { FileSlug } from "./workspace.ts";
 
-const point = { type: "Point", coordinates: [-122.48327, 37.77084] };
-const path = {
+const point: Point = { type: "Point", coordinates: [-122.48327, 37.77084] };
+const path: LineString = {
   type: "LineString",
   coordinates: [
     [-122.489234, 37.769212],
@@ -15,7 +16,7 @@ const path = {
     [-122.48024, 37.770852],
   ],
 };
-const polygon = {
+const polygon: Polygon = {
   type: "Polygon",
   coordinates: [
     [
@@ -27,7 +28,7 @@ const polygon = {
     ],
   ],
 };
-const shapes = [
+const shapes: Feature[] = [
   {
     type: "Feature",
     properties: { name: "Picnic table", condition: "Good", year: 2025 },
@@ -120,6 +121,8 @@ export function samples(slug: FileSlug) {
       return [
         "POINT (-122.48327 37.77084)\nLINESTRING (-122.489 37.769, -122.482 37.771)",
       ];
+    case "kml-viewer":
+      return [writeKml({ type: "FeatureCollection", features: shapes })];
     case "kml-to-geojson":
     case "kml-to-csv":
       return [
