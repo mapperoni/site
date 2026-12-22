@@ -30,6 +30,7 @@ export type Result = {
   archive?: Uint8Array<ArrayBuffer>;
   stats: Stat[];
   warnings: string[];
+  unchanged?: boolean;
   bounds?: string;
   polygons?: boolean;
   // Context for the current preview only. Excluded from downloads and history.

@@ -502,7 +502,11 @@ function InteractiveMap({
       current = map;
       instance.current = map;
       map.touchZoomRotate.disableRotation();
-      map.on("error", fallback);
+      map.on("error", ({ error }) => {
+        // Avoid logging request URLs, which contain the public token.
+        console.warn("Mapbox preview failed", error.message.split("?")[0]);
+        fallback();
+      });
       map.on("webglcontextlost", fallback);
       changeStyle.current = (style) => {
         timer = window.setTimeout(fallback, 20000);

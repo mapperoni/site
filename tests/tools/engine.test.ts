@@ -256,3 +256,18 @@ test("the bounding box preview gets geometry only, separate from the downloadabl
     ],
   });
 });
+
+test("history can reuse identical files but retains a changed formatting result", async () => {
+  const text = '{"type":"Point","coordinates":[1,2]}';
+  const sources = [new File([text], "point.geojson")];
+  for (const compact of [true, false]) {
+    const response = await execute({
+      slug: "geojson-validator",
+      task: "convert",
+      sources,
+      options: { compact },
+    });
+    assert.ok("result" in response);
+    assert.equal(!!response.result.unchanged, compact);
+  }
+});

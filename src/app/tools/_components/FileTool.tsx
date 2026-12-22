@@ -256,8 +256,18 @@ export default function FileTool({
               setSources(data.example);
               setRevision((v) => v + 1);
             }
+            const existing =
+              inputs.length === 1 &&
+              (slug === "geojson-viewer" || data.result.unchanged)
+                ? history.items.find(
+                    ({ file }) =>
+                      file === inputs[0] &&
+                      file.name.endsWith(`.${data.result.extension}`),
+                  )
+                : undefined;
             const saved =
               recovered ??
+              existing ??
               history.save(
                 data.result.archive ?? data.result.text,
                 outputName((data.example ?? inputs)[0], slug, data.result),

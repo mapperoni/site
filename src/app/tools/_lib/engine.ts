@@ -377,15 +377,26 @@ export async function execute(job: Job): Promise<Response> {
     const inspection =
       job.task !== "convert" ? inspect(job.slug, inputs) : undefined;
     if (job.task === "inspect" && inspection) return { inspection };
-    return {
-      example,
-      inspection,
-      result: await convert(
-        job.slug,
-        inputs,
-        inspection?.options ?? job.options,
-      ),
-    };
+    const result = await convert(
+      job.slug,
+      inputs,
+      inspection?.options ?? job.options,
+    );
+    // Compare in the worker while the original bytes are already available.
+    const input = inputs[0];
+    const source = sources[0];
+    if (
+      inputs.length === 1 &&
+      source instanceof File &&
+      source.name.endsWith(`.${result.extension}`) &&
+      input instanceof ArrayBuffer &&
+      !result.archive &&
+      input.byteLength === sourceSize(result.text) &&
+      textOf(input) === result.text
+    ) {
+      result.unchanged = true;
+    }
+    return { example, inspection, result };
   } catch (error) {
     if (error instanceof RangeError)
       return {

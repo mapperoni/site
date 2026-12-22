@@ -2,6 +2,18 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  turbopack: {
+    rules: {
+      "maplibre-gl.mjs": { loaders: ["./scripts/isolate-maplibre.cjs"] },
+    },
+  },
+  webpack(config) {
+    config.module.rules.push({
+      test: /maplibre-gl\.mjs$/,
+      use: [require.resolve("./scripts/isolate-maplibre.cjs")],
+    });
+    return config;
+  },
   async headers() {
     const mapbox = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN?.startsWith(
       "pk.",
