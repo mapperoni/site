@@ -50,6 +50,12 @@ export async function generateMetadata({
   return {
     title,
     description: frontmatter.description,
+    ...(isHomePage && {
+      other: {
+        "business-profile-verification":
+          "KCVK4oYF7ktXtPOnJk6wzrzMuk22C-CrTvjM5rcOG3c",
+      },
+    }),
     alternates: {
       canonical: pathname,
       types: {
