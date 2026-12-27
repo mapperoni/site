@@ -37,9 +37,11 @@ export async function generateMetadata({
     frontmatter.socialImageAlt ?? `${frontmatter.title} | Mapperoni`;
 
   return {
-    title: frontmatter.title,
+    title: frontmatter.metaTitle
+      ? { absolute: frontmatter.metaTitle }
+      : frontmatter.title,
     description: frontmatter.description,
-    authors: [{ name: frontmatter.author }],
+    authors: [{ name: frontmatter.author, url: frontmatter.authorUrl }],
     alternates: {
       canonical: `/blog/${slug}`,
       types: {
@@ -99,6 +101,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     author: {
       "@type": "Person",
       name: post.frontmatter.author,
+      url: post.frontmatter.authorUrl,
     },
     publisher: {
       "@type": "Organization",

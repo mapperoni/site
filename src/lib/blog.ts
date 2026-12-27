@@ -7,6 +7,8 @@ const blogDirectory = path.join(process.cwd(), "src/content/blog");
 
 export type BlogFrontmatter = {
   title: string;
+  metaTitle?: string;
+  authorUrl?: string;
   description: string;
   publishedAt: string;
   updatedAt: string;
@@ -47,6 +49,14 @@ function parseFrontmatter(source: string, slug: string): BlogFrontmatter {
 
   const values = parsed as Record<string, unknown>;
   const title = values.title;
+  const { metaTitle, authorUrl } = values;
+  if (metaTitle !== undefined && typeof metaTitle !== "string")
+    throw new Error(`Invalid metaTitle in blog post "${slug}"`);
+  if (
+    authorUrl !== undefined &&
+    (typeof authorUrl !== "string" || !authorUrl.startsWith("https://"))
+  )
+    throw new Error(`Invalid authorUrl in blog post "${slug}"`);
   const description = values.description;
   const author = values.author;
   const authorRole = values.authorRole;
@@ -87,6 +97,8 @@ function parseFrontmatter(source: string, slug: string): BlogFrontmatter {
 
   return {
     title,
+    metaTitle,
+    authorUrl,
     description,
     author,
     authorRole,
