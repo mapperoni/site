@@ -19,19 +19,9 @@ Start for free. Paid plans are billed monthly. {% .lead %}
 
 **How survey starts are counted**
 
-Your team has one survey start limit for all its projects. This limit resets at the beginning of each billing period.
+A **survey start** is counted when a respondent clicks the **Start** button, even if they never finish the survey. Answering questions, adding map points, refreshing the page or resuming the same survey doesn’t count as another start.
 
-Each time someone starts a new survey, it counts as one survey start, even if they do not finish it.
-
-They can add multiple map points and answer multiple questions in the same survey without using another survey start.
-
-Refreshing the page or continuing an unfinished survey does not count again.
-
-If someone starts a new survey, it counts again, even if they use the same device.
-
-**Free testing for your team**
-
-Survey starts by signed-in team members do not count toward your limit. Your team can test and preview projects as often as needed.
+Your team shares one survey start limit across all projects. It resets at the beginning of each billing period.
 
 **How to upgrade**
 

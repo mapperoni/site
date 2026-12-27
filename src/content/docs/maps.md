@@ -39,7 +39,7 @@ In the Map Editor, click **Add Layer** and choose **Upload Geodata**. Drop in a 
 Each file can be up to **10 MB**. You can add up to **five geodata layers per map**, including hidden layers.
 
 - **GeoJSON** adds points, lines, and polygons. The import leaves out details like names and addresses. Use WGS 84 longitude and latitude, with up to 2,000 features and 50,000 coordinate pairs per file.
-- **GeoTIFF** adds an image with its location built in. Use a north-up, 8-bit image in WGS 84 or Web Mercator, up to 4 megapixels and 4,096 pixels on either side. Your map shows a preview up to 1,024 pixels on its longest side. Keep the original if you need the full resolution.
+- **GeoTIFF** adds an image with its location built in. Use a north-up, 8-bit image in WGS 84 or Web Mercator, up to 4 megapixels and 4,096 pixels on either side.
 
 Have a different file? Use our free tools to convert a [shapefile](/tools/shapefile-to-geojson), [KML](/tools/kml-to-geojson), [GPX](/tools/gpx-to-geojson), or [CSV with coordinates](/tools/csv-to-geojson) to GeoJSON. You can also [check a GeoJSON file for errors](/tools/geojson-validator). If a boundary has too many points, try the [GeoJSON simplifier](/tools/geojson-simplifier).
 
