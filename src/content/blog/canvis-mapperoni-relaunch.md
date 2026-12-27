@@ -24,10 +24,11 @@ In this blog post:
 
 Just like Canvis.app, Mapperoni is a tool for creating user-friendly survey forms. These survey forms can include interactive collaborative maps, so you can invite people to mark and describe spatial data right on a map. The experience is simple and intuitive even for non-technical users, which makes it a great tool for gathering feedback and data from the public at large.
 
-During the beta phase, Mapperoni was already deployed successfully by real professionals:
-- Mapping hotspots in Slovenian towns during the 2026 heat wave, to inform urban planners and public safety officials.
-- Mapping bird sightings to support conservation efforts in the United Kingdom.
-- As a simple form to collect email signups for a digital product launch.
+Mapperoni is already being deployed by teams around the world.
+
+- In [Hrastnik, Slovenia](/blog/hrastnik-heat-mapping-case-study), 436 residents mapped the hottest spots in town to help local officials plan for extreme heat.
+- In the United Kingdom, a team is mapping bird sightings to support conservation efforts.
+- A product team used a simple form to collect email signups for a digital product launch.
 
 Here are a few of the new features you might appreciate.
 
