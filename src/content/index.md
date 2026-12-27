@@ -1,7 +1,7 @@
 ---
-title: What is Mapperoni?
+title: Online surveys with interactive maps
 metaTitle: Mapperoni | Map Surveys and Collaborative Mapping
-description: Create a map survey, share a link, and collect feedback about specific places. Let people drop pins and answer questions about each location.
+description: Create online surveys with interactive maps. Collect feedback and spatial data for public participation, urban planning and research. Start for free.
 ---
 
 Mapperoni is a tool for creating user-friendly survey forms. These survey forms can include collaborative maps, so you can invite people to mark and describe spatial data right on the map. {% .lead %}
@@ -33,13 +33,13 @@ Here are some of our favorite examples so far:
 
 ## Frequently Asked Questions
 
-### Is mapperoni only for maps?
+### Is Mapperoni only for maps?
 
-No, it's a full-featured survey form builder too. You can use it to collect all kinds of data. It's a drop-in replacement for Google Forms, Typeform, Fillout, Jotform and other similar tools.
+Mapperoni is a full-featured online survey builder with optional interactive maps. Create traditional surveys, collect feedback and gather geographic data in a single tool.
 
 ### I just want to edit maps. Is this the right tool?
 
-Yes, mapperoni is a good fit if you:
+Mapperoni is a good fit for simple, collaborative map editing if you:
 - Want a simple, structured input for a small number of layers ✅
 - Want to collaborate with several editors ✅
 - Want to export map data or take screenshots ✅
@@ -51,11 +51,11 @@ Mapperoni is not a good fit if you:
 
 ### Can I upload my own geodata to the map?
 
-Adding your own reference layers to surveys is in development. In the meantime, you can open a file in the free [GeoJSON viewer](/tools/geojson-viewer) or [KML and KMZ viewer](/tools/kml-viewer) to inspect shapes and attributes in your browser.
+You can upload GeoJSON and GeoTIFF files as reference layers on your map. See [Maps & layers](/docs/maps) for supported formats and file limits.
 
 ### Does it work for offline data collection?
 
-No. Mapperoni is a browser-based survey tool, so offline responses are not supported yet. Consider a mobile app like Esri's Survey123 instead.
+Mapperoni is a browser-based survey tool that requires an internet connection. Offline responses are currently unsupported.
 
 ### What is collaborative and crowd-sourced mapping?
 
