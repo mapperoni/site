@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function PricingTiers({ children }: { children: React.ReactNode }) {
   return <div className="not-prose my-12 space-y-4">{children}</div>;
 }
@@ -12,7 +14,7 @@ export function PricingTier({
 }: {
   name: string;
   price?: string;
-  features: string[];
+  features: (string | { label: string; href: string })[];
   highlight?: boolean;
   href?: string;
   cta?: string;
@@ -50,7 +52,14 @@ export function PricingTier({
               key={index}
               className="text-md text-slate-700 dark:text-slate-300"
             >
-              {feature.startsWith("Everything") ? (
+              {typeof feature !== "string" ? (
+                <Link
+                  href={feature.href}
+                  className="underline decoration-slate-300 underline-offset-4 hover:text-sky-700 hover:decoration-current dark:decoration-slate-600 dark:hover:text-sky-400"
+                >
+                  {feature.label}
+                </Link>
+              ) : feature.startsWith("Everything") ? (
                 <em className="text-slate-500 dark:text-slate-400">
                   {feature}
                 </em>

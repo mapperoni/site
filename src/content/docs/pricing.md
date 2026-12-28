@@ -7,17 +7,17 @@ Start for free. Paid plans are billed monthly. {% .lead %}
 
 {% pricing-tiers %}
 
-{% pricing-tier name="Free" price="€0" features=["3 projects", "100 survey starts per month", "1 team member"] /%}
+{% pricing-tier name="Free" price="€0" features=[{label: "3 projects", href: "/docs/quickstart#2-create-a-project"}, {label: "100 survey starts per month", href: "#how-survey-starts-are-counted"}, {label: "1 team member", href: "/docs/teams-and-roles#teams"}] /%}
 
-{% pricing-tier name="Personal" price="€12" features=["Unlimited projects", "500 survey starts per month", "1 team member"] /%}
+{% pricing-tier name="Personal" price="€12" features=[{label: "Unlimited projects", href: "/docs/quickstart#2-create-a-project"}, {label: "500 survey starts per month", href: "#how-survey-starts-are-counted"}, {label: "1 team member", href: "/docs/teams-and-roles#teams"}] /%}
 
-{% pricing-tier name="Pro" price="€120" features=["Unlimited projects", "5,000 survey starts per month", "Up to 25 team members", "Photo and File uploads", "1 TB upload storage"] highlight=true /%}
+{% pricing-tier name="Pro" price="€120" features=[{label: "Unlimited projects", href: "/docs/quickstart#2-create-a-project"}, {label: "5,000 survey starts per month", href: "#how-survey-starts-are-counted"}, {label: "Up to 25 team members", href: "/docs/teams-and-roles#teams"}, {label: "Photo and File uploads (1 TB)", href: "/docs/uploads#storage"}, {label: "Geodata uploads (1 GB)", href: "/docs/maps#add-your-own-geodata"}] highlight=true /%}
 
-{% pricing-tier name="Custom" features=["Higher usage limits", "Custom website domains", "Self-hosting and enterprise deploys", "Custom branding", "Feature requests and integrations", "Advanced support"] href="mailto:support@mapperoni.com" cta="Contact us" /%}
+{% pricing-tier name="Custom" features=["Higher usage limits", {label: "Custom website domains", href: "/docs/deployments#why-custom-deployments"}, {label: "Self-hosting and enterprise deploys", href: "/docs/deployments#why-custom-deployments"}, {label: "Custom branding & theme", href: "/docs/deployments#why-custom-deployments"}, "Advanced support"] href="mailto:support@mapperoni.com" cta="Contact us" /%}
 
 {% /pricing-tiers %}
 
-**How survey starts are counted**
+## How survey starts are counted
 
 A **survey start** is counted when a respondent clicks the **Start** button, even if they never finish the survey. Answering questions, adding map points, refreshing the page or resuming the same survey doesn’t count as another start.
 
