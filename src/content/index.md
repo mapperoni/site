@@ -24,6 +24,7 @@ Mapperoni is useful for anyone who wants to collect information from a large num
 
 Here are some of our favorite examples so far:
 
+- A **municipality** [working with residents to map extreme heat in Hrastnik](/blog/hrastnik-heat-mapping-case-study).
 - A **planning consultant** helping their municipality improve bus and bike routes to schools.
 - A **conservationist** accepting reports of local species sightings.
 - A **small city** accepting fix-it ticket submissions and complaints.
