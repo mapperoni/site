@@ -156,7 +156,22 @@ export default async function ToolPage({ params }: PageProps) {
                 />
               </summary>
               <p className="max-w-prose px-4 pb-5 leading-7 text-base-content/80 sm:px-6">
-                {answer}
+                {typeof answer === "string"
+                  ? answer
+                  : answer.map((part) =>
+                      typeof part === "string" ? (
+                        part
+                      ) : (
+                        <Link
+                          key={part.slug}
+                          href={`/tools/${part.slug}`}
+                          prefetch={false}
+                          className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
+                        >
+                          {part.label}
+                        </Link>
+                      ),
+                    )}
               </p>
             </details>
           ))}

@@ -36,7 +36,17 @@ test("each tool has distinct questions and a complete FAQ", () => {
     );
     for (const entry of entries) {
       assert.match(entry.question, /\?$/, slug);
-      assert.ok(entry.answer.trim(), slug);
+      const parts = [entry.answer].flat();
+      const text = parts
+        .map((part) => {
+          if (typeof part === "string") return part;
+          assert.ok(isTool(part.slug), slug);
+          assert.notEqual(part.slug, slug);
+          assert.ok(part.label.trim(), slug);
+          return part.label;
+        })
+        .join("");
+      assert.ok(text.trim(), slug);
     }
   }
 });
