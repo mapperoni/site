@@ -14,6 +14,7 @@ const packages = [
   "@xmldom/xmldom",
   "daisyui",
   "fflate",
+  "geotiff",
   "maplibre-gl",
   "papaparse",
   "proj4",

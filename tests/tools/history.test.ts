@@ -114,6 +114,7 @@ test("only compatible results can become inputs, with the same size limit as loc
     );
   assert.deepEqual(choices("radius.txt"), []);
   assert.deepEqual(choices("map.png"), []);
+  assert.deepEqual(choices("geotiff-to-png.zip"), []);
   assert.deepEqual(choices("layer-polyline-encoder-decoder.txt"), [
     "polyline-encoder-decoder",
   ]);

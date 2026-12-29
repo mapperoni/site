@@ -29,6 +29,7 @@
     "@xmldom/xmldom": "^0.9.12",
     "fflate": "^0.8.4",
     "flexsearch": "^0.8.212",
+    "geotiff": "^3.0.5",
     "js-yaml": "^5.5.0",
     "mapbox-gl": "^3.37.1",
     "maplibre-gl": "^6.23.1",

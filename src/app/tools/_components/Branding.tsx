@@ -35,6 +35,18 @@ import type { Metadata } from "next";
 import { catalog, type Slug } from "../_lib/catalog";
 
 const icons = {
+  "geotiff-viewer": MapIcon,
+  "geotiff-optimizer": AdjustmentsHorizontalIcon,
+  "image-georeferencer": CursorArrowRippleIcon,
+  "geotiff-metadata-viewer": DocumentMagnifyingGlassIcon,
+  "geotiff-reprojector": GlobeAltIcon,
+  "geotiff-compressor": ArchiveBoxIcon,
+  "geotiff-to-png": PresentationChartLineIcon,
+  "geotiff-cropper": ViewfinderCircleIcon,
+  "geotiff-to-geojson": CodeBracketIcon,
+  "geotiff-to-kmz": MapPinIcon,
+  "geotiff-merger": Square2StackIcon,
+
   "csv-to-geojson": TableCellsIcon,
   "geojson-to-csv": DocumentTextIcon,
   "csv-to-kml": MapPinIcon,
@@ -77,6 +89,7 @@ const icons = {
 const colors = {
   convert: "bg-emerald-50 text-emerald-800",
   prepare: "bg-sky-50 text-sky-800",
+  raster: "bg-violet-50 text-violet-800",
   measure: "bg-orange-50 text-orange-800",
   coordinates: "bg-teal-50 text-teal-800",
   surveys: "bg-indigo-50 text-indigo-800",

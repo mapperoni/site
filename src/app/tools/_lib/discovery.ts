@@ -13,6 +13,7 @@ function words(text: string): string[] {
   return (
     text
       .toLowerCase()
+      .replace(/\b(?:geo[ -]?)?tiff?\b/g, "geotiff")
       .replace(/\b(geo|topo)[ -]+json\b/g, "$1json")
       .replace(/\b(shp|shape[ -]*files?)\b/g, "shapefile")
       .replace(/\blat\b/g, "latitude")
@@ -58,6 +59,7 @@ function requestedRoute(terms: string[]) {
 // For a broad query, show the general-purpose tool before specialized matches.
 const preferred = new Map<string, Slug>([
   ["map", "geojson-viewer"],
+  ["geotiff", "geotiff-viewer"],
   ["kml", "kml-viewer"],
   ["kmz", "kml-viewer"],
   ["geojson", "geojson-viewer"],
@@ -80,6 +82,11 @@ export function discover<T extends Entry>(
   if (!terms.length) return { matches: query.trim() ? [] : entries };
   const useful = terms.filter((term) => !ignored.has(term));
   const search = useful.length ? useful : terms;
+  if (search.includes("geotiff")) {
+    for (const [i, word] of search.entries()) {
+      if (view.has(word)) search[i] = "viewer";
+    }
+  }
   const reverse = terms.indexOf("from") > 0 && !terms.includes("to");
   const route = requestedRoute(reverse ? [...search].reverse() : search);
   if (typeof route === "string") return { matches: [], notice: route };

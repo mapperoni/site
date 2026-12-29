@@ -21,7 +21,7 @@ import { formatSize, maxBytes } from "../_lib/workspace";
 import { CopyButton, downloadBlob } from "./Actions";
 import { useTransfer } from "./Transfer";
 
-function PngPreview({ file }: { file: File }) {
+function ImagePreview({ file }: { file: File }) {
   const image = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -31,7 +31,7 @@ function PngPreview({ file }: { file: File }) {
   return (
     <img
       ref={image}
-      alt="Saved map"
+      alt="Saved result"
       className="mx-auto max-h-64 rounded-lg border border-slate-200 object-contain"
     />
   );
@@ -94,7 +94,7 @@ function SavedFile({
   const { file } = item;
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const canOpen = file.size <= maxBytes;
-  const canPreview = ext !== "zip";
+  const canPreview = !["zip", "tif", "tiff", "kmz"].includes(ext);
   const choices = nextTools(item).filter(
     (step) => step.slug !== "geojson-viewer",
   );
@@ -227,8 +227,8 @@ function SavedFile({
             </div>
           )}
           {canPreview &&
-            (ext === "png" ? (
-              <PngPreview file={file} />
+            (["png", "jpg", "jpeg"].includes(ext) ? (
+              <ImagePreview file={file} />
             ) : (
               <TextPreview file={file} />
             ))}

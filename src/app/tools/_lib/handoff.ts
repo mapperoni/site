@@ -48,6 +48,8 @@ export function destinations(extension: string) {
 export function nextTools({ file }: SavedResult) {
   if (file.size > maxBytes) return [];
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  // A world-file bundle is not a zipped Shapefile.
+  if (file.name === "geotiff-to-png.zip") return [];
   // Plain calculator summaries are not encoded polylines.
   if (
     extension === "txt" &&

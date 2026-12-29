@@ -3,6 +3,7 @@
 export const groups = {
   convert: "Convert files",
   prepare: "Inspect & edit",
+  raster: "Raster tools",
   measure: "Measure & analyze",
   coordinates: "Coordinates & maps",
   surveys: "Plan a survey",
@@ -23,6 +24,158 @@ type Guide = {
 };
 
 export const catalog = {
+  "geotiff-viewer": {
+    name: "GeoTIFF viewer",
+    searchTitle: "GeoTIFF viewer – Free online raster tool",
+    description:
+      "Open a GeoTIFF on an interactive map. Adjust opacity and check the image bounds, dimensions and coordinate reference system.",
+    group: "raster",
+    keywords: "tif tiff open display map",
+    how: "Drop a TIFF to fit the map to its extent. Lower the opacity to compare the image with the layer below. The default map uses local outlines.",
+    question: "Why is my image missing?",
+    answer:
+      "A TIFF needs both an embedded location and a known coordinate reference system (CRS). Check the metadata before requesting a georeferenced copy from the supplier.",
+    related: [
+      "geotiff-metadata-viewer",
+      "geotiff-optimizer",
+      "geotiff-cropper",
+    ],
+  },
+  "geotiff-optimizer": {
+    name: "GeoTIFF optimizer",
+    searchTitle: "GeoTIFF optimizer – Free online raster tool",
+    description:
+      "Prepare a GeoTIFF for Mapperoni uploads. Check the changes, then download a compact Web Mercator image.",
+    group: "raster",
+    keywords: "tif tiff upload resize shrink mapperoni compatible",
+    how: "Review the source details and prepare the file. The optimizer resamples into EPSG:3857, converts to 8-bit imagery and uses Deflate. Check the final dimensions and byte count before downloading.",
+    question: "Should I keep the original?",
+    answer:
+      "Yes. This preset creates a display layer. Keep your original for measurements, elevation values and full-resolution analysis.",
+    related: ["geotiff-viewer", "geotiff-compressor", "image-georeferencer"],
+  },
+  "image-georeferencer": {
+    name: "Image georeferencer",
+    searchTitle: "Image georeferencer – Free online raster tool",
+    description:
+      "Position a PNG or JPEG on a map. Move, rotate and resize the image, then download a GeoTIFF with transparent margins.",
+    group: "raster",
+    keywords:
+      "tif tiff jpg png jpeg georeference scanned map plan overlay rotate",
+    how: "Find a location, zoom to your site and place the image. Lower opacity to match landmarks and adjust the angle and size. Only the image goes into the export.",
+    question: "How accurate is manual alignment?",
+    answer:
+      "Placement is approximate. Use surveyed ground control points in desktop GIS for measurements or to correct distortion in a scan.",
+    related: ["geotiff-viewer", "geotiff-optimizer", "geotiff-to-png"],
+  },
+  "geotiff-metadata-viewer": {
+    name: "GeoTIFF metadata viewer",
+    searchTitle: "GeoTIFF metadata viewer – Free online raster tool",
+    description:
+      "Read a TIFF header to check its EPSG code, pixel size, bands, compression, masks and NoData without decoding the full image.",
+    group: "raster",
+    keywords: "tif tiff inspect tags header epsg resolution",
+    how: "Choose a file to inspect the first image directory. Check the source extent and compare it with the geographic bounds where available.",
+    question: "What does NoData mean?",
+    answer:
+      "It marks missing observations. A zero elevation can be valid, so only treat zero as missing when the dataset says so.",
+    related: ["geotiff-viewer", "geotiff-reprojector", "geotiff-to-geojson"],
+  },
+  "geotiff-reprojector": {
+    name: "GeoTIFF reprojector",
+    searchTitle: "GeoTIFF reprojector – Free online raster tool",
+    description:
+      "Transform a raster onto a new coordinate grid. Choose WGS 84, Web Mercator, British National Grid, Irish Transverse Mercator or a WGS 84 UTM zone.",
+    group: "raster",
+    keywords: "tif tiff reproject crs transform epsg utm",
+    how: "Choose a destination and sampling method. The tool calculates a new pixel grid and samples the source at each destination pixel.",
+    question: "Which sampling method should I choose?",
+    answer:
+      "Nearest neighbour keeps class codes distinct. Bilinear interpolation blends neighbouring pixels to smooth continuous imagery.",
+    related: ["geotiff-metadata-viewer", "geotiff-optimizer", "geotiff-merger"],
+  },
+  "geotiff-compressor": {
+    name: "GeoTIFF compressor",
+    searchTitle: "GeoTIFF compressor – Free online raster tool",
+    description:
+      "Apply lossless Deflate compression to a GeoTIFF and compare file sizes while keeping the original grid and sample values.",
+    group: "raster",
+    keywords: "tif tiff compress reduce size lossless zip",
+    how: "Open a supported raster and compress it. Compare the size of the rewritten TIFF with your source before choosing which copy to keep.",
+    question: "Why did the file grow?",
+    answer:
+      "An already compressed raster may use fewer bytes. To meet an upload limit by changing the imagery, try the GeoTIFF optimizer.",
+    related: [
+      "geotiff-optimizer",
+      "geotiff-metadata-viewer",
+      "geotiff-cropper",
+    ],
+  },
+  "geotiff-to-png": {
+    name: "GeoTIFF to PNG or JPEG",
+    searchTitle: "GeoTIFF to PNG or JPEG – Free online raster tool",
+    description:
+      "Export a display image with optional world and projection files. Keep transparency in PNG or choose a background colour for JPEG.",
+    group: "raster",
+    keywords: "tif tiff jpg convert image world file prj",
+    how: "Select a format and prepare the image. Include companion files to place it in GIS software. Keep the files together with matching names.",
+    question: "Will the image keep its location?",
+    answer:
+      "The image alone loses geographic placement. A world file describes the pixel grid and a projection file identifies the coordinate system.",
+    related: ["image-georeferencer", "geotiff-to-kmz", "geotiff-viewer"],
+  },
+  "geotiff-cropper": {
+    name: "GeoTIFF cropper",
+    searchTitle: "GeoTIFF cropper – Free online raster tool",
+    description:
+      "Draw a rectangle on the map to extract part of a GeoTIFF at the original pixel resolution.",
+    group: "raster",
+    keywords: "tif tiff clip cut trim rectangle",
+    how: "Select a region on the preview. The crop follows the source pixel grid and updates the origin to the new upper-left corner.",
+    question: "Why is the crop slightly larger?",
+    answer:
+      "A selection can cut through pixels. The output includes whole pixels and may extend past the rectangle, particularly on a rotated grid.",
+    related: ["geotiff-viewer", "geotiff-merger", "geotiff-compressor"],
+  },
+  "geotiff-to-geojson": {
+    name: "GeoTIFF to GeoJSON",
+    searchTitle: "GeoTIFF to GeoJSON – Free online raster tool",
+    description:
+      "Download the outer footprint of a raster as a WGS 84 polygon in longitude and latitude.",
+    group: "raster",
+    keywords: "tif tiff bounds polygon convert extent footprint",
+    how: "Open the raster to read its georeferencing. Points along the edges account for rotation and for edges that curve when transformed to geographic coordinates.",
+    question: "Does this trace features?",
+    answer:
+      "No. The footprint includes transparent and NoData areas. It describes the whole grid, including empty margins.",
+    related: ["geojson-viewer", "merge-geojson", "geotiff-metadata-viewer"],
+  },
+  "geotiff-to-kmz": {
+    name: "GeoTIFF to KMZ",
+    searchTitle: "GeoTIFF to KMZ – Free online raster tool",
+    description:
+      "Package a raster as a Google Earth GroundOverlay with a transparent image and its KML placement in one KMZ.",
+    group: "raster",
+    keywords: "tif tiff kml convert google earth overlay",
+    how: "Prepare the overlay and open the KMZ in Google Earth. Check familiar landmarks and adjust opacity there to compare with the imagery below.",
+    question: "Do I need to host the image?",
+    answer:
+      "No. The KML references an image inside the archive. You can share the KMZ as a single file.",
+    related: ["geotiff-viewer", "geotiff-to-png", "geotiff-reprojector"],
+  },
+  "geotiff-merger": {
+    name: "GeoTIFF merger",
+    searchTitle: "GeoTIFF merger – Free online raster tool",
+    description:
+      "Combine adjacent or overlapping GeoTIFFs into one mosaic. Review the combined extent and choose which image appears on top.",
+    group: "raster",
+    keywords: "tif tiff merge join stitch mosaic combine",
+    how: "Select multiple files together. Check that their coordinate systems, pixel spacing, alignment and bands match, then choose an overlap order.",
+    question: "Can I join rasters with different grids?",
+    answer:
+      "Align them to a common grid first. Reprojecting to the same CRS alone does not guarantee matching pixel sizes or origins.",
+    related: ["geotiff-viewer", "geotiff-cropper", "geotiff-reprojector"],
+  },
   "csv-to-geojson": {
     name: "CSV to GeoJSON converter",
     searchTitle: "CSV to GeoJSON Converter – Latitude & Longitude",

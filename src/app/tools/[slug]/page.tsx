@@ -18,6 +18,7 @@ import {
 } from "../_components/Branding";
 import { ConversionHint } from "../_components/ConversionHint";
 import FileTool from "../_components/FileTool";
+import RasterTool from "../_components/RasterTool";
 import { SampleDownloads } from "../_components/SampleDownloads";
 import { catalog, groups, guide, isTool, slugs } from "../_lib/catalog";
 import { sources } from "../_lib/conversions";
@@ -133,6 +134,7 @@ export default async function ToolPage({ params }: PageProps) {
       {isFileTool(slug) && (
         <FileTool key={slug} slug={slug} action={catalog[slug].action} />
       )}
+      {group === "raster" && <RasterTool key={slug} slug={slug} />}
       {group === "coordinates" && <Calculators key={slug} slug={slug} />}
       {group === "surveys" && <SurveyTool key={slug} slug={slug} />}
       <div className="mt-10 grid gap-x-9 gap-y-6 text-sm leading-6 text-slate-600 lg:grid-cols-3">

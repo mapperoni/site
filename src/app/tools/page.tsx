@@ -11,7 +11,7 @@ import { groups, guide, slugs } from "./_lib/catalog";
 
 const name = "Free GIS & survey tools";
 const description =
-  "Open KML, KMZ and GeoJSON maps, convert GIS files, calculate distances and plan surveys. All tools run in your browser without uploads or sign-up.";
+  "Open GeoTIFF, KML, KMZ and GeoJSON maps, convert GIS files, calculate distances and plan surveys. All tools run in your browser without uploads or sign-up.";
 export const metadata = metadataFor(
   "Free Online GIS Tools, Map Viewers & Survey Calculators",
   description,

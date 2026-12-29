@@ -3,6 +3,50 @@ import type { Slug } from "./catalog.ts";
 // Server-rendered walkthroughs. File examples use the same data as the
 // “Use example” button so readers can check each result without a file.
 export const examples = {
+  "geotiff-viewer": {
+    title: "Compare a shoreline",
+    text: "Open the example over San Francisco Bay. Fade the raster to see the grid underneath, then switch to Satellite if available to compare the coastline.",
+  },
+  "geotiff-optimizer": {
+    title: "Fitting a large scan",
+    text: "A 6,000 × 3,000 pixel Web Mercator plan exceeds both the side and area limits. The optimizer reduces it proportionally and can shrink it again to fit 10 MB.",
+  },
+  "image-georeferencer": {
+    title: "Place a park plan",
+    text: "Match a path junction to the map first. Use a second junction across the park to check rotation and scale, then check a third landmark.",
+  },
+  "geotiff-metadata-viewer": {
+    title: "Pixels and map units",
+    text: "For a north-up grid in metres with 5 m pixels, 1,000 columns span 5 km in the projected coordinate system. In a geographic CRS the spacing is usually in degrees.",
+  },
+  "geotiff-reprojector": {
+    title: "Choosing a UTM zone",
+    text: "For a site in San Francisco, use WGS 84 / UTM zone 10N (EPSG:32610). Check that the site lies inside the zone before measuring distances.",
+  },
+  "geotiff-compressor": {
+    title: "Compressing a land-use grid",
+    text: "Large regions of repeated class codes tend to compress well. A noisy aerial photograph usually saves less space.",
+  },
+  "geotiff-to-png": {
+    title: "Sharing an overlay",
+    text: "Choose PNG for a transparent overlay in a presentation. For a report on white paper, choose JPEG with a white background.",
+  },
+  "geotiff-cropper": {
+    title: "Extract a neighbourhood",
+    text: "Zoom in on a few streets and draw a box around them. The smaller file keeps the source pixel spacing, even if you drew the box at a low zoom.",
+  },
+  "geotiff-to-geojson": {
+    title: "Index aerial imagery",
+    text: "Create a footprint for each sheet, then use Merge GeoJSON to assemble a coverage index without distributing the image pixels.",
+  },
+  "geotiff-to-kmz": {
+    title: "Check the waterfront",
+    text: "Use the example and compare the centre of the overlay with the Ferry Building on the San Francisco waterfront.",
+  },
+  "geotiff-merger": {
+    title: "Join two survey sheets",
+    text: "For overlapping east and west sheets, place the more recent survey on top. Check the seam in the preview before downloading.",
+  },
   "csv-to-geojson": {
     title: "CSV to Shapefile in two steps",
     text: "Try the example to turn three rows into three point features. Choose Convert to Shapefile in the result and click Open. Export the ZIP to bring the sites into QGIS with their original submission IDs.",

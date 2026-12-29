@@ -4,7 +4,10 @@ import type { catalog, Slug } from "./catalog.ts";
 import type { Columns } from "./tables.ts";
 
 export type FileSlug = {
-  [S in Slug]: (typeof catalog)[S]["group"] extends "coordinates" | "surveys"
+  [S in Slug]: (typeof catalog)[S]["group"] extends
+    | "coordinates"
+    | "surveys"
+    | "raster"
     ? never
     : S;
 }[Slug];

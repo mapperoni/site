@@ -47,6 +47,25 @@ History holds up to 20 outputs or 48 MiB in the current tab. File results, saved
 
 Development and production builds generate `public/tools/notices.txt` from installed dependencies. Update `scripts/generate-tool-notices.mjs` when adding a library and leave the generated file out of Git.
 
+### Raster tools
+
+The raster worker loads on file selection or example use. It uses geotiff.js for directory parsing and typed samples, Proj4js for coordinate transforms and fflate for bounded Deflate decoding and export. This avoids shipping the GDAL WebAssembly runtime and data files for a limited set of browser operations. The bundled Natural Earth populated places archive supports local city search. Its source is documented in `places-worker.ts`.
+
+The file picker accepts up to 128 MiB total. Only the metadata and footprint tools skip decoding. Other tools allow up to 20 million input pixels and 128 MiB of sample data. The codec reads uncompressed, Deflate, LZW and PackBits imagery. Unsupported compression and ambiguous masks stop processing. British and Irish transformations are approximate. Use a desktop GIS for grid corrections or rasters crossing the date line.
+
+To check the upload preset after changing the encoder, download example outputs from the optimizer and image georeferencer. From this directory with the app checked out alongside, run the importer directly, substituting the paths to the downloads.
+
+```sh
+elixir -r ../app/lib/canvis/reference_layers/geo_tiff.ex -e '
+  for path <- System.argv() do
+    {:ok, corners, <<137, 80, 78, 71, _::binary-size(12), w::32, h::32, _::binary>>} =
+      Canvis.ReferenceLayers.GeoTIFF.convert(File.read!(path))
+    true = max(w,h) <= 1024
+    IO.inspect({path, corners, w, h})
+  end
+' -- geotiff-optimizer.tif image-georeferencer.tif
+```
+
 ## Requirements
 
 - Use a recent Node.js release with built-in TypeScript support for `npm test`. The workspace uses Node.js 26.7.

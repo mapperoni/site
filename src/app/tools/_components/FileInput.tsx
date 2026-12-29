@@ -9,6 +9,7 @@ import { formatSize, type Source, sourceSize } from "../_lib/workspace";
 
 type Props = {
   label: string;
+  binaryLimit?: string;
   accept: string;
   multiple: boolean;
   removable: boolean;
@@ -21,6 +22,7 @@ type Props = {
 
 export function FileInput({
   label,
+  binaryLimit,
   accept,
   multiple,
   removable,
@@ -99,7 +101,7 @@ export function FileInput({
               </span>
               {!small && (
                 <span className="text-xs text-slate-500">
-                  {label} · Up to 12 MB
+                  {label} · Up to {binaryLimit ?? "12 MB"}
                 </span>
               )}
             </>
@@ -140,7 +142,7 @@ export function FileInput({
           ))}
         </select>
       )}
-      {!selected && accept !== ".zip" && (
+      {!selected && !binaryLimit && accept !== ".zip" && (
         <textarea
           className={`textarea w-full resize-y p-3 font-mono leading-6 text-slate-700 placeholder:text-slate-500 ${small ? "h-20" : "h-40"}`}
           aria-label={`Paste ${label}`}

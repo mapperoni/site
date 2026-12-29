@@ -50,7 +50,7 @@ const styles = {
   Satellite: "mapbox://styles/mapbox/satellite-streets-v12",
 };
 type Basemap = "Default" | keyof typeof styles;
-type PreviewMap = maplibregl.Map | HostedMap;
+export type PreviewMap = maplibregl.Map | HostedMap;
 function overlay(map: PreviewMap, id: string) {
   return map instanceof maplibregl.Map
     ? map.getSource<maplibregl.GeoJSONSource>(id)
@@ -260,6 +260,13 @@ type MapProps = {
   children?: ReactNode;
   selection?: Selection;
   onPick?: (index?: number) => void;
+  raster?: {
+    layer: (map: PreviewMap) => ReactNode;
+    toolbar: (map: PreviewMap) => ReactNode;
+    fit: (map: PreviewMap) => void;
+    fallback: ReactNode;
+    composite?: (map: PreviewMap) => HTMLCanvasElement;
+  };
 };
 
 export default function MapCanvas(props: MapProps) {
@@ -267,8 +274,9 @@ export default function MapCanvas(props: MapProps) {
   const unavailable = useCallback(() => setFailed(true), []);
   const box = useMemo(() => extent(props.data), [props.data]);
   const limit = 85.05112878;
-  const beyond = box.south > limit || box.north < -limit;
+  const beyond = !!box.count && (box.south > limit || box.north < -limit);
   const clipped = box.south < -limit || box.north > limit;
+  if (failed && props.raster) return props.raster.fallback;
   if (failed || beyond)
     return (
       <div className="bg-slate-50 p-4 text-sm text-slate-700">
@@ -315,6 +323,7 @@ function InteractiveMap({
   onPick,
   originals,
   children,
+  raster,
   unavailable,
 }: MapProps & { unavailable: () => void }) {
   const { save } = useHistory();
@@ -331,6 +340,7 @@ function InteractiveMap({
   const [drawn, setDrawn] = useState(false);
   const [basemap, setBasemap] = useState<Basemap>("Default");
   const hosted = basemap !== "Default";
+  const rasterMode = !!raster;
   const [mapError, setMapError] = useState(false);
   const camera = useRef<{
     center: [number, number];
@@ -400,6 +410,7 @@ function InteractiveMap({
     }
     instance.current = map;
     map.touchZoomRotate.disableRotation();
+    if (rasterMode) map.keyboard.disableRotation();
     map.addControl(
       new maplibregl.ScaleControl({ maxWidth: 74 }),
       "bottom-left",
@@ -451,7 +462,7 @@ function InteractiveMap({
       map.off("error", unavailable);
       map.remove();
     };
-  }, [hosted, onPick, unavailable]);
+  }, [hosted, onPick, rasterMode, unavailable]);
 
   // The first hosted view creates one billable map. Subsequent style
   // changes reuse it until the visitor explicitly returns to Default.
@@ -494,6 +505,7 @@ function InteractiveMap({
         container,
         accessToken: token,
         style: styles[firstStyle.current],
+        ...(rasterMode ? { projection: "mercator" as const } : {}),
         ...camera.current,
         dragRotate: false,
         touchPitch: false,
@@ -502,6 +514,7 @@ function InteractiveMap({
       current = map;
       instance.current = map;
       map.touchZoomRotate.disableRotation();
+      if (rasterMode) map.keyboard.disableRotation();
       map.on("error", ({ error }) => {
         // Avoid logging request URLs, which contain the public token.
         console.warn("Mapbox preview failed", error.message.split("?")[0]);
@@ -573,14 +586,14 @@ function InteractiveMap({
       instance.current = null;
       current?.remove();
     };
-  }, [hosted, onPick]);
+  }, [hosted, onPick, rasterMode]);
 
   useEffect(() => {
     const map = readyMap;
     if (!map || map !== instance.current) return;
     setDrawn(false);
     map.removeFeatureState({ source: "shapes" });
-    overlay(map, "shapes")?.setData(shapesFor(data));
+    overlay(map, "shapes")?.setData(rasterMode ? empty : shapesFor(data));
     if (camera.current) {
       map.setRenderWorldCopies(camera.current.renderWorldCopies);
       map.jumpTo(camera.current);
@@ -596,7 +609,7 @@ function InteractiveMap({
     return () => {
       map.off("idle", rendered);
     };
-  }, [data, readyMap]);
+  }, [data, readyMap, rasterMode]);
 
   useEffect(() => {
     const map = readyMap;
@@ -655,7 +668,8 @@ function InteractiveMap({
     const map = readyMap;
     if (!map || map !== instance.current) return;
     setExportError(false);
-    map.getCanvas().toBlob((blob) => {
+    const canvas = raster?.composite?.(map) ?? map.getCanvas();
+    canvas.toBlob((blob) => {
       if (!blob) return setExportError(true);
       downloadBlob(blob, "map.png");
       save(blob, "map.png");
@@ -670,6 +684,7 @@ function InteractiveMap({
     >
       <div className="map-surface relative bg-slate-100">
         <div ref={host} className="size-full" />
+        {readyMap && raster?.layer(readyMap)}
         {token?.startsWith("pk.") && (
           <fieldset
             aria-label="Basemap"
@@ -716,13 +731,14 @@ function InteractiveMap({
                 type="button"
                 className="btn btn-sm bg-white"
                 onClick={() => {
-                  fit(readyMap, data);
+                  if (raster) raster.fit(readyMap);
+                  else fit(readyMap, data);
                 }}
               >
                 <ViewfinderCircleIcon className="hidden size-4 min-[360px]:block" />
                 Fit all
               </button>
-              {!hosted && (
+              {!hosted && (!raster || raster.composite) && (
                 <button
                   type="button"
                   className="btn btn-sm bg-white"
@@ -793,6 +809,7 @@ function InteractiveMap({
           </div>
         )}
       </div>
+      {readyMap && raster?.toolbar(readyMap)}
       {token?.startsWith("pk.") && (
         <p role="status" className="px-4 py-1.5 text-xs text-slate-600">
           {mapError
