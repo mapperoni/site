@@ -161,7 +161,7 @@ export function Directory({
       {picker && <ConversionPicker />}
       <div aria-live="polite" className="sr-only">
         {route
-          ? "One two-step conversion found"
+          ? "You can do this in two steps"
           : `${matches.length} tools found`}
       </div>
       {route && (
@@ -179,7 +179,7 @@ export function Directory({
           </p>
           <p className="my-3 text-sm text-slate-600">
             {notice ??
-              "Try a format such as CSV or a task such as measuring distance."}
+              "Try searching for a file type like CSV or a task like “measure distance”."}
           </p>
           {notice ? (
             <button

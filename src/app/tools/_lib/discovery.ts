@@ -53,7 +53,7 @@ function requestedRoute(terms: string[]) {
   const destination = destinations.find((format) => format === output);
   if (destination) return routeFor(source, destination);
   if (["kmz", "tcx", "tsv"].includes(output))
-    return "KMZ, TCX and TSV are input formats. Use the format picker to choose an available output.";
+    return "For this conversion, KMZ, TCX and TSV are input formats only. Choose another output format.";
 }
 
 // For a broad query, show the general-purpose tool before specialized matches.

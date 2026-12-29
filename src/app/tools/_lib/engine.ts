@@ -363,7 +363,7 @@ export async function execute(job: Job): Promise<Response> {
           (typeof source === "string" && !source.trim()),
       )
     )
-      throw new Error("Add data to each input before running this tool.");
+      throw new Error("Add a file or paste data in each box.");
     if (
       sources.reduce<number>((n, source) => n + sourceSize(source), 0) >
       maxBytes
@@ -407,7 +407,7 @@ export async function execute(job: Job): Promise<Response> {
       error:
         error instanceof Error
           ? error.message
-          : "Unable to process this data. Check the format and try again.",
+          : "We couldn’t read this data. Check the file format and try again.",
     };
   }
 }

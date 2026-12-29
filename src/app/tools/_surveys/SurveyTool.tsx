@@ -76,7 +76,7 @@ function SurveyFields({
       />
       <p>
         {observed
-          ? "Count the people who answered this question. Use their percentage for the answer you’re studying."
+          ? "Count only people who answered this question. Enter the percentage of those people who chose the answer you’re interested in."
           : "Use 50% if you’re unsure how people will answer. It gives the largest sample size."}
       </p>
     </>
@@ -94,7 +94,7 @@ function SampleSize() {
   const [input, setInput] = useState(plan);
   const { value, error } = calculate(() => sampleSize(input));
   const caveat = value?.sparse
-    ? "Few responses are expected in one group. Use this as a rough target and consider a larger sample."
+    ? "You may get very few responses for one of the options. Consider a larger sample."
     : "";
   return (
     <Workspace
@@ -128,7 +128,7 @@ function SampleSize() {
             />
           </Highlight>
           {value.population === value.responses ? (
-            <p>Plan to reach everyone in this population.</p>
+            <p>You’ll need to hear from everyone in this group.</p>
           ) : (
             <p>{sampling(value.population)}</p>
           )}
@@ -225,9 +225,9 @@ function MarginResult({ value }: { value: ReturnType<typeof marginOfError> }) {
       <p>{note}</p>
       {wilson && (
         <p>
-          Fewer than 10 responses fall on one side of this result. A Wilson
-          interval gives separate bounds, even when everyone chose the same
-          answer.
+          Fewer than 10 people chose this answer or fewer than 10 chose
+          something else. For small counts like these, the calculator uses a
+          Wilson interval. It works even when everyone gave the same answer.
         </p>
       )}
       {!census && (
@@ -325,8 +325,8 @@ function ResponseRate() {
   const { value, error } = calculate(() => responseRate(input));
   const forecast = value?.target
     ? value.invitations === null
-      ? "An invitation estimate needs at least one completed survey."
-      : `At this rate, plan for ${count(value.invitations)} invitations to reach ${count(value.target)} completions in a new survey.`
+      ? "You need at least one completed survey to estimate how many people to invite."
+      : `At this rate, invite ${count(value.invitations)} people to get about ${count(value.target)} completed surveys.`
     : "";
   return (
     <Workspace
@@ -350,7 +350,7 @@ function ResponseRate() {
           />
           <Field
             mode="numeric"
-            label="Target completions (optional)"
+            label="Responses you want (optional)"
             placeholder="For a future survey"
             value={input.target}
             change={(target) => setInput({ ...input, target })}
@@ -365,7 +365,7 @@ function ResponseRate() {
       {value && (
         <>
           <Highlight
-            label="Invited people who completed"
+            label="Share of invitees who finished"
             value={percentage(value.rate)}
           >
             <CalculationActions
@@ -376,7 +376,10 @@ function ResponseRate() {
           <Rows
             items={[
               ["Completed surveys", count(value.completed)],
-              ["Without a completion", count(value.invited - value.completed)],
+              [
+                "Didn’t finish or respond",
+                count(value.invited - value.completed),
+              ],
             ]}
           />
           {forecast && (
@@ -387,9 +390,9 @@ function ResponseRate() {
           <details className={method}>
             <summary className={summary}>How the rate is calculated</summary>
             <p className="mt-2">
-              Divide completed surveys by eligible invitations and multiply by
-              100. To estimate future invitations, divide the target by the
-              unrounded response rate as a fraction and round up.
+              Divide the number of completed surveys by the number of people you
+              invited. Multiply by 100 to get a percentage. To plan your next
+              survey, divide your target by the original fraction and round up.
             </p>
             <p className="mt-2">
               This simple rate assumes everyone’s eligibility is known. For more

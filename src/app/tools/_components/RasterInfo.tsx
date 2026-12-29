@@ -78,7 +78,8 @@ export function RasterInfo({
       </dl>
       {affine && (
         <p className="text-xs text-slate-500">
-          Bounds in west, south, east, north order.
+          The four values give the west, south, east and north edges, in that
+          order.
         </p>
       )}
       {epsg === 27700 && (
@@ -108,17 +109,17 @@ export function Preset({ header: h, size }: { header?: Header; size: number }) {
   if (h) {
     if (h.bits !== 8 || h.sampleFormat !== 1)
       issues.push(
-        "Convert sample values to 8-bit display colours. Original measurements will be lost.",
+        "The optimizer converts your data to 8-bit colors. Keep the original if you need the measurements.",
       );
     if (h.epsg && h.epsg !== 3857)
-      issues.push("Reproject the source to Web Mercator.");
+      issues.push("The coordinates will change to Web Mercator.");
     if (
       h.affine &&
       (h.affine[1] || h.affine[3] || h.affine[0] <= 0 || h.affine[4] >= 0)
     )
-      issues.push("Resample the rotated or flipped grid to north-up.");
+      issues.push("The optimizer will turn the image so north is at the top.");
     if (h.mask || h.noData !== undefined || h.premultiplied)
-      issues.push("Bake transparency into unassociated alpha.");
+      issues.push("An alpha channel will store transparency for each pixel.");
     if (
       !(
         (h.photometric === 1 && h.bands === 1) ||
@@ -126,7 +127,9 @@ export function Preset({ header: h, size }: { header?: Header; size: number }) {
           (h.bands === 3 || (h.bands === 4 && h.alpha === 3)))
       )
     )
-      issues.push("Render the visible bands as RGB with alpha.");
+      issues.push(
+        "The visible bands will become a color image with transparency.",
+      );
     if (
       h.bigTiff ||
       h.subIFDs ||
@@ -135,14 +138,16 @@ export function Preset({ header: h, size }: { header?: Header; size: number }) {
       !["Uncompressed", "Deflate"].includes(h.compression)
     )
       issues.push(
-        "Rewrite TIFF storage as interleaved classic TIFF with Deflate.",
+        "The optimizer will save a standard TIFF with the color values for each pixel stored together.",
       );
     if (
       h.width * h.height > 4194304 ||
       Math.max(h.width, h.height) > 4096 ||
       size > 10000000
     )
-      issues.push("Source exceeds upload limits. Resolution may decrease.");
+      issues.push(
+        "This file exceeds Mapperoni’s upload limits. The optimizer may need to reduce the resolution.",
+      );
   }
   return (
     <div className="space-y-2 rounded-xl bg-emerald-50 p-4 text-sm leading-5 text-emerald-950">
@@ -155,10 +160,14 @@ export function Preset({ header: h, size }: { header?: Header; size: number }) {
         </ul>
       )}
       <p>
-        North-up Web Mercator · 8-bit imagery · Deflate. Resolution may decrease
-        to fit 10 MB, 4,096 px per side and 4,194,304 pixels total.
+        Your download is a north-up GeoTIFF in Web Mercator with 8-bit color and
+        Deflate compression. We may lower the resolution to keep it within
+        Mapperoni’s upload limits (10 MB, 4,096 pixels per side and 4,194,304
+        pixels total).
       </p>
-      <p>Mapperoni previews up to 1,024 px on the longest side.</p>
+      <p>
+        Mapperoni displays a preview up to 1,024 pixels on its longest side.
+      </p>
     </div>
   );
 }

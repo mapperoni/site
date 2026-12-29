@@ -234,8 +234,9 @@ export default function CoordinateConverter() {
                 change={second}
               />
               <p>
-                Use the hemisphere of the point. A UTM latitude band letter has
-                a different meaning.
+                Choose N for north of the equator or S for south. If your
+                coordinates include a latitude band letter, check the hemisphere
+                separately.
               </p>
             </>
           )}
@@ -254,8 +255,8 @@ export default function CoordinateConverter() {
                 change={second}
               />
               <p>
-                Enter Web Mercator meters (EPSG:3857) from the standard world
-                tile extent.
+                Enter the X and Y coordinates in meters, using Web Mercator
+                (EPSG:3857).
               </p>
             </>
           )}

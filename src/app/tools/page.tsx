@@ -64,10 +64,10 @@ export default function Tools() {
             Where do my files go?
           </h2>
           <p>
-            Your browser processes files and coordinates on this device. By
-            default, previews use bundled country outlines and a grid. Panning
-            and zooming stay local unless you choose Streets or Satellite, which
-            request the visible area from Mapbox.
+            Your files stay on your device. The default map uses a grid and
+            country outlines stored in your browser. If you choose Streets or
+            Satellite, your browser asks Mapbox for map tiles covering the area
+            you’re viewing.
           </p>
         </div>
         <div>
@@ -75,10 +75,9 @@ export default function Tools() {
             Can I reopen a result?
           </h2>
           <p>
-            Open History to preview, reuse or download recent results. They last
-            until you leave the tools or reload the tab. Choose “Remember on
-            this device” to keep them in this browser. Download important files
-            for safekeeping.
+            Open History to find recent results. Reloading the tab or leaving
+            the tools clears them unless you choose “Remember on this device”.
+            Download a copy of anything you want to keep.
           </p>
         </div>
         <div>
@@ -86,9 +85,10 @@ export default function Tools() {
             Can I convert between formats?
           </h2>
           <p>
-            Choose the input and output in the format picker. For a two-step
-            conversion such as GPX to KML, open the GeoJSON result in the
-            suggested tool. Each step accepts up to 12 MB of input.
+            Choose your file’s format and the format you need. Some conversions
+            take two steps. For GPX to KML, convert the GPX to GeoJSON first,
+            then open the result in the KML converter. Each step accepts up to
+            12 MB.
           </p>
         </div>
       </section>

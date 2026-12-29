@@ -111,15 +111,15 @@ export function ProductLink() {
     <aside className="mt-10 mb-9 flex flex-col items-start gap-4 rounded-2xl border border-emerald-900/10 bg-emerald-50 p-6 text-base leading-7 text-emerald-950 sm:flex-row sm:items-center sm:justify-between lg:text-lg">
       <div>
         <p className="font-medium">
-          These tools are maintained by the{" "}
+          These free tools are built by the{" "}
           <a href={site} className="font-semibold underline underline-offset-2">
             Mapperoni team
-          </a>{" "}
-          as a free resource for the community.
+          </a>
+          .
         </p>
         <p>
-          Mapperoni.com is a survey tool and form builder for collecting
-          geographic data.
+          With Mapperoni, you can ask people to mark places on a map and answer
+          questions about them.
         </p>
         <a
           className="mt-2 inline-block text-xs text-slate-600 underline underline-offset-2 hover:text-emerald-800"

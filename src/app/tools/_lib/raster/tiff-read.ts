@@ -140,7 +140,7 @@ function placement(image: GeoTIFFImage, h: Header) {
     h.warnings.push(
       m || t || s
         ? "Conflicting or incomplete pixel transform. Export a single affine transform from your GIS."
-        : "Missing geographic placement. Georeference this image before mapping.",
+        : "The file doesn’t say where the image belongs on the map. Georeference it first.",
     );
     return;
   }
@@ -267,7 +267,7 @@ async function headers(file: Blob) {
   const metadata = await d.loadValue("GDAL_METADATA");
   if (typeof metadata === "string" && /\bNODATA_VALUES\b/i.test(metadata))
     issue =
-      "This TIFF contains a band-specific NoData tuple. Export transparency as a mask or alpha channel.";
+      "This file lists NoData values by band, which this tool can’t read safely. Export the missing areas as a mask or alpha channel.";
   const extra = d.getValue("ExtraSamples");
   const colors = h.photometric === 2 ? 3 : 1;
   if (

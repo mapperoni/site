@@ -54,7 +54,7 @@ function Bounds({
         />
         <CalculationActions compact label="Copy bounds" text={text} />
       </div>
-      <p>Copied bounds are ordered west, south, east, north.</p>
+      <p>When you copy the bounds, the values run west, south, east, north.</p>
     </>
   );
 }

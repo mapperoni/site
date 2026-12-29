@@ -306,9 +306,9 @@ export default function MapCanvas(props: MapProps) {
       {props.originals && (
         <p className="border-t border-slate-200 px-4 py-3 text-xs leading-5 text-slate-600">
           {props.data.features[0].geometry?.type === "Point"
-            ? "The extent is one point."
+            ? "All the coordinates fall on a single point."
             : props.data.features[0].geometry?.type === "LineString"
-              ? "The extent is a line because all positions share an axis."
+              ? "All the points have the same latitude or longitude, so the bounding box is a line."
               : "The green rectangle marks the bounding box."}{" "}
           Source shapes appear in purple. The GeoJSON contains only the extent.
         </p>
@@ -813,8 +813,8 @@ function InteractiveMap({
       {token?.startsWith("pk.") && (
         <p role="status" className="px-4 py-1.5 text-xs text-slate-600">
           {mapError
-            ? "Mapbox unavailable. Returned to Default."
-            : "Streets and Satellite share the viewed area with Mapbox."}
+            ? "Mapbox couldn’t load. We switched back to the default map."
+            : "When you use Streets or Satellite, Mapbox receives requests for the area you’re viewing."}
         </p>
       )}
       {readyMap && (

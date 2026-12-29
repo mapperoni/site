@@ -164,16 +164,13 @@ export default async function ToolPage({ params }: PageProps) {
             Why does my KML look different from Google Earth?
           </h2>
           <p>
-            The viewer draws geometry in 2D against a coordinate grid and
-            country outlines. Default mode skips street tiles, remote icons and
-            linked layers. You can inspect placemark names, descriptions and
-            ExtendedData fields in the table. Tours, terrain and 3D models need
-            Google Earth.
+            This viewer shows points, paths and areas on a flat map. You’ll find
+            names, descriptions and other placemark details in the table. Use
+            Google Earth for tours, terrain and 3D models.
           </p>
           <p className="mt-3">
-            If your file only contains a network link, export the underlying
-            features from the original map. To check the file in a text editor,
-            look for a Placemark with coordinates in longitude, latitude order.
+            If the map is empty, your KML may just link to another file. Open
+            the KML in a text editor and look for a Placemark with coordinates.
             For example, <code>-122.48327,37.77084</code> places the sample
             picnic table in San Francisco.
           </p>

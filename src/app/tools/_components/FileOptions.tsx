@@ -116,8 +116,8 @@ export function FileOptions({ slug, options, columns, onChange }: Props) {
           </div>
           {utm && (
             <p>
-              Use a zone such as 10N or a numeric zone with a separate N or S
-              hemisphere column.
+              If your zone column contains just a number, select a second column
+              for the hemisphere (N or S). A value like 10N gives both.
             </p>
           )}
           {format === "dms" && (

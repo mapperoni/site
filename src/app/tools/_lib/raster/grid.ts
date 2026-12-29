@@ -55,7 +55,7 @@ export function inverse([a, b, c, d, e, f]: Affine): Affine {
 export function grid({ width, height, affine, epsg }: Header): Grid {
   if (!epsg || !affine)
     throw new Error(
-      "A CRS and pixel transform are needed. Georeference the image before continuing.",
+      "To place this image, the tool needs both a coordinate reference system (CRS) and the location of the pixels. Check the source file’s georeferencing.",
     );
   inverse(affine);
   return { width, height, affine, epsg };

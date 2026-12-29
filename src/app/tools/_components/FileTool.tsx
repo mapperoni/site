@@ -147,8 +147,8 @@ function ResultPanel({
       </section>
       {result.extension === "csv" && (
         <p className="text-xs leading-5 text-slate-500">
-          Text that looks like a spreadsheet formula gets a leading apostrophe.
-          Numeric coordinates keep their signs.
+          We add an apostrophe before text that a spreadsheet might mistake for
+          a formula. Negative coordinates stay negative.
         </p>
       )}
       <ContinueWith result={result} slug={slug} saved={result.saved} />
@@ -301,7 +301,7 @@ export default function FileTool({
         } satisfies Job);
       } catch {
         fail(
-          "This browser could not start the file processor. Try a current desktop or mobile browser.",
+          "Your browser couldn’t start the converter. Try updating it or opening this page in another browser.",
         );
       }
     };

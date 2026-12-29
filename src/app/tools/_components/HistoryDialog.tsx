@@ -234,8 +234,8 @@ function SavedFile({
             ))}
           {!canOpen && (
             <p className="text-xs text-slate-600">
-              This output exceeds the 12 MB input limit. Download it to use
-              elsewhere.
+              This file is over 12 MB, so you can’t open it directly from
+              History. Download a copy to use it elsewhere.
             </p>
           )}
         </div>
@@ -318,7 +318,7 @@ export default function HistoryDialog({
           <p id="storage-detail">
             {enabled
               ? "This browser keeps your results after you leave the tools."
-              : "History lasts until you reload or leave the tools. Turn this on to keep current and future results in this browser."}{" "}
+              : "Reloading the tab or leaving the tools clears your results. Turn this on to keep them in this browser."}{" "}
             Anyone using this browser profile can see saved data.
           </p>
         </div>
@@ -407,8 +407,8 @@ export default function HistoryDialog({
           <div className="px-3 py-6 text-center">
             <h3 className="font-medium text-slate-900">No results yet</h3>
             <p className="mx-auto mt-2 max-w-sm leading-6">
-              Run a file tool, save a map image, or save, copy or download a
-              calculator result. You can reopen and download your work here.
+              Your results will appear here when you convert a file, save a map
+              or copy, save or download a calculation.
             </p>
           </div>
         )}

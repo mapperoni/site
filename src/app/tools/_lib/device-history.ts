@@ -18,7 +18,11 @@ function openDatabase() {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
     request.onblocked = () =>
-      reject(new Error("History is blocked in another tab."));
+      reject(
+        new Error(
+          "Another tab is blocking History. Close other Mapperoni tools tabs and try again.",
+        ),
+      );
   });
 }
 

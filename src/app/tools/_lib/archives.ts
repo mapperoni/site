@@ -130,7 +130,7 @@ function checkTable(bytes: Uint8Array, rows: number) {
   if (bytes.length < 33) throw invalid;
   if (view.getUint32(4, true) !== rows) {
     throw new Error(
-      "The record counts in .shp and .dbf differ. Zip files from the same layer together.",
+      "The .shp and .dbf files have different record counts. Check that both came from the same export.",
     );
   }
   const header = view.getUint16(8, true);

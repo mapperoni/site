@@ -28,13 +28,13 @@ export const catalog = {
     name: "GeoTIFF viewer",
     searchTitle: "GeoTIFF viewer – Free online raster tool",
     description:
-      "Open a GeoTIFF on an interactive map. Adjust opacity and check the image bounds, dimensions and coordinate reference system.",
+      "View a GeoTIFF on a map and check its coordinates, dimensions and projection.",
     group: "raster",
     keywords: "tif tiff open display map",
-    how: "Drop a TIFF to fit the map to its extent. Lower the opacity to compare the image with the layer below. The default map uses local outlines.",
-    question: "Why is my image missing?",
+    how: "Open a TIFF to see where it sits on the map. Choose “Fit all” to get back to the full image after zooming in.",
+    question: "Why can I see the image but no map?",
     answer:
-      "A TIFF needs both an embedded location and a known coordinate reference system (CRS). Check the metadata before requesting a georeferenced copy from the supplier.",
+      "Check Source details. The viewer needs to know which coordinate system the file uses and where its pixels belong. If either is missing, ask for a georeferenced copy or align a PNG or JPEG yourself with the image georeferencer.",
     related: [
       "geotiff-metadata-viewer",
       "geotiff-optimizer",
@@ -45,37 +45,37 @@ export const catalog = {
     name: "GeoTIFF optimizer",
     searchTitle: "GeoTIFF optimizer – Free online raster tool",
     description:
-      "Prepare a GeoTIFF for Mapperoni uploads. Check the changes, then download a compact Web Mercator image.",
+      "Make a copy of your GeoTIFF that fits Mapperoni’s upload limits.",
     group: "raster",
     keywords: "tif tiff upload resize shrink mapperoni compatible",
-    how: "Review the source details and prepare the file. The optimizer resamples into EPSG:3857, converts to 8-bit imagery and uses Deflate. Check the final dimensions and byte count before downloading.",
-    question: "Should I keep the original?",
+    how: "Open your file and review the proposed changes. Choose “Optimize GeoTIFF” to see the final dimensions and file size before you download it.",
+    question: "Can I use the new file for analysis?",
     answer:
-      "Yes. This preset creates a display layer. Keep your original for measurements, elevation values and full-resolution analysis.",
+      "Keep the original for analysis. The optimizer turns the data into an 8-bit image for display. If your pixels contain elevations, for example, you can’t read the original heights back from that image.",
     related: ["geotiff-viewer", "geotiff-compressor", "image-georeferencer"],
   },
   "image-georeferencer": {
     name: "Image georeferencer",
     searchTitle: "Image georeferencer – Free online raster tool",
     description:
-      "Position a PNG or JPEG on a map. Move, rotate and resize the image, then download a GeoTIFF with transparent margins.",
+      "Line up a scanned map or site plan with a basemap and save it as a GeoTIFF. Start with a PNG or JPEG.",
     group: "raster",
     keywords:
       "tif tiff jpg png jpeg georeference scanned map plan overlay rotate",
-    how: "Find a location, zoom to your site and place the image. Lower opacity to match landmarks and adjust the angle and size. Only the image goes into the export.",
-    question: "How accurate is manual alignment?",
+    how: "Find the area on the map, zoom in and choose “Place image here”. Lower the opacity so you can see the map underneath. Drag the image to move it or pull a corner to resize it.",
+    question: "What if only part of the image lines up?",
     answer:
-      "Placement is approximate. Use surveyed ground control points in desktop GIS for measurements or to correct distortion in a scan.",
+      "A scan can stretch or warp. Moving, rotating and resizing the whole image won’t fix that. If you need precise measurements, use a GIS with surveyed control points.",
     related: ["geotiff-viewer", "geotiff-optimizer", "geotiff-to-png"],
   },
   "geotiff-metadata-viewer": {
     name: "GeoTIFF metadata viewer",
     searchTitle: "GeoTIFF metadata viewer – Free online raster tool",
     description:
-      "Read a TIFF header to check its EPSG code, pixel size, bands, compression, masks and NoData without decoding the full image.",
+      "Check a GeoTIFF’s projection, pixel size, bands and compression without loading the whole image.",
     group: "raster",
     keywords: "tif tiff inspect tags header epsg resolution",
-    how: "Choose a file to inspect the first image directory. Check the source extent and compare it with the geographic bounds where available.",
+    how: "Open a file to read its header. Source bounds use the file’s own coordinates. WGS 84 bounds show the same area in longitude and latitude when the viewer can convert them.",
     question: "What does NoData mean?",
     answer:
       "It marks missing observations. A zero elevation can be valid, so only treat zero as missing when the dataset says so.",
@@ -85,26 +85,26 @@ export const catalog = {
     name: "GeoTIFF reprojector",
     searchTitle: "GeoTIFF reprojector – Free online raster tool",
     description:
-      "Transform a raster onto a new coordinate grid. Choose WGS 84, Web Mercator, British National Grid, Irish Transverse Mercator or a WGS 84 UTM zone.",
+      "Convert a GeoTIFF to WGS 84, Web Mercator, British National Grid, Irish Transverse Mercator or a WGS 84 UTM zone.",
     group: "raster",
     keywords: "tif tiff reproject crs transform epsg utm",
-    how: "Choose a destination and sampling method. The tool calculates a new pixel grid and samples the source at each destination pixel.",
+    how: "Choose the coordinate system you want under Target CRS. If another layer needs to line up with this one, look up its EPSG code and select the same code here.",
     question: "Which sampling method should I choose?",
     answer:
-      "Nearest neighbour keeps class codes distinct. Bilinear interpolation blends neighbouring pixels to smooth continuous imagery.",
+      "Use nearest neighbor for categories such as land use. Blending the codes for forest and water could give you a different category altogether. Bilinear works well for photos because it blends neighboring colors.",
     related: ["geotiff-metadata-viewer", "geotiff-optimizer", "geotiff-merger"],
   },
   "geotiff-compressor": {
     name: "GeoTIFF compressor",
     searchTitle: "GeoTIFF compressor – Free online raster tool",
     description:
-      "Apply lossless Deflate compression to a GeoTIFF and compare file sizes while keeping the original grid and sample values.",
+      "Try lossless compression without changing your GeoTIFF’s resolution, coordinates or pixel values.",
     group: "raster",
     keywords: "tif tiff compress reduce size lossless zip",
-    how: "Open a supported raster and compress it. Compare the size of the rewritten TIFF with your source before choosing which copy to keep.",
+    how: "Choose “Compress GeoTIFF” to compare the original and compressed sizes. If the new file is larger, you can just keep the original.",
     question: "Why did the file grow?",
     answer:
-      "An already compressed raster may use fewer bytes. To meet an upload limit by changing the imagery, try the GeoTIFF optimizer.",
+      "Your file may already use a more efficient compression method. If you have a strict upload limit and can accept a lower resolution, try the GeoTIFF optimizer.",
     related: [
       "geotiff-optimizer",
       "geotiff-metadata-viewer",
@@ -115,23 +115,23 @@ export const catalog = {
     name: "GeoTIFF to PNG or JPEG",
     searchTitle: "GeoTIFF to PNG or JPEG – Free online raster tool",
     description:
-      "Export a display image with optional world and projection files. Keep transparency in PNG or choose a background colour for JPEG.",
+      "Save a GeoTIFF as a PNG or JPEG for a report, presentation or website.",
     group: "raster",
     keywords: "tif tiff jpg convert image world file prj",
-    how: "Select a format and prepare the image. Include companion files to place it in GIS software. Keep the files together with matching names.",
+    how: "Choose a format and click “Create image”. If you plan to open the image in a GIS, include the world and projection files. Unzip the download and keep all three files together.",
     question: "Will the image keep its location?",
     answer:
-      "The image alone loses geographic placement. A world file describes the pixel grid and a projection file identifies the coordinate system.",
+      "The image alone has no map coordinates. The world file tells your GIS where the pixels go and the projection file tells it how to read those coordinates.",
     related: ["image-georeferencer", "geotiff-to-kmz", "geotiff-viewer"],
   },
   "geotiff-cropper": {
     name: "GeoTIFF cropper",
     searchTitle: "GeoTIFF cropper – Free online raster tool",
     description:
-      "Draw a rectangle on the map to extract part of a GeoTIFF at the original pixel resolution.",
+      "Cut out part of a GeoTIFF and keep its original resolution and coordinates.",
     group: "raster",
     keywords: "tif tiff clip cut trim rectangle",
-    how: "Select a region on the preview. The crop follows the source pixel grid and updates the origin to the new upper-left corner.",
+    how: "Drag across the map to draw a rectangle. To move the map first, choose “Pan map”, then “Draw crop” when you’re ready to select the area.",
     question: "Why is the crop slightly larger?",
     answer:
       "A selection can cut through pixels. The output includes whole pixels and may extend past the rectangle, particularly on a rotated grid.",
@@ -141,50 +141,50 @@ export const catalog = {
     name: "GeoTIFF to GeoJSON",
     searchTitle: "GeoTIFF to GeoJSON – Free online raster tool",
     description:
-      "Download the outer footprint of a raster as a WGS 84 polygon in longitude and latitude.",
+      "Save the area covered by a GeoTIFF as a GeoJSON polygon in WGS 84.",
     group: "raster",
     keywords: "tif tiff bounds polygon convert extent footprint",
-    how: "Open the raster to read its georeferencing. Points along the edges account for rotation and for edges that curve when transformed to geographic coordinates.",
-    question: "Does this trace features?",
+    how: "Open the GeoTIFF and choose “Create GeoJSON”. The tool follows the edges of the image, including any rotation, and converts them to longitude and latitude.",
+    question: "Will this trace buildings or roads?",
     answer:
-      "No. The footprint includes transparent and NoData areas. It describes the whole grid, including empty margins.",
+      "No. The polygon follows the outside of the image. It includes transparent margins and pixels marked as NoData.",
     related: ["geojson-viewer", "merge-geojson", "geotiff-metadata-viewer"],
   },
   "geotiff-to-kmz": {
     name: "GeoTIFF to KMZ",
     searchTitle: "GeoTIFF to KMZ – Free online raster tool",
     description:
-      "Package a raster as a Google Earth GroundOverlay with a transparent image and its KML placement in one KMZ.",
+      "Open a GeoTIFF in Google Earth by converting it to a KMZ file. Transparent areas stay transparent.",
     group: "raster",
     keywords: "tif tiff kml convert google earth overlay",
-    how: "Prepare the overlay and open the KMZ in Google Earth. Check familiar landmarks and adjust opacity there to compare with the imagery below.",
-    question: "Do I need to host the image?",
+    how: "Choose “Create KMZ”, download the file and open it in Google Earth. Adjust the overlay’s opacity there to compare the two images.",
+    question: "What do I need to send someone?",
     answer:
-      "No. The KML references an image inside the archive. You can share the KMZ as a single file.",
+      "Just the KMZ. It contains both the image and the KML file that tells Google Earth where to put it.",
     related: ["geotiff-viewer", "geotiff-to-png", "geotiff-reprojector"],
   },
   "geotiff-merger": {
     name: "GeoTIFF merger",
     searchTitle: "GeoTIFF merger – Free online raster tool",
     description:
-      "Combine adjacent or overlapping GeoTIFFs into one mosaic. Review the combined extent and choose which image appears on top.",
+      "Join neighboring or overlapping GeoTIFFs into one image. Gaps between images stay transparent.",
     group: "raster",
     keywords: "tif tiff merge join stitch mosaic combine",
-    how: "Select multiple files together. Check that their coordinate systems, pixel spacing, alignment and bands match, then choose an overlap order.",
-    question: "Can I join rasters with different grids?",
+    how: "Select all the files at once. Choose whether the first or last file takes priority where the images overlap, then check the preview before merging.",
+    question: "Why won’t images with the same EPSG code merge?",
     answer:
-      "Align them to a common grid first. Reprojecting to the same CRS alone does not guarantee matching pixel sizes or origins.",
+      "The pixel grids also need to line up. Check the pixel sizes and origins in your GIS, then align the images to the same grid. The bands and data types need to match too.",
     related: ["geotiff-viewer", "geotiff-cropper", "geotiff-reprojector"],
   },
   "csv-to-geojson": {
     name: "CSV to GeoJSON converter",
     searchTitle: "CSV to GeoJSON Converter – Latitude & Longitude",
     description:
-      "Turn spreadsheet rows into map features using latitude and longitude columns or an existing GeoJSON geometry column.",
+      "Turn a spreadsheet into a map layer. Each row becomes a feature, and fields such as names and IDs stay with it.",
     group: "convert",
     keywords: "excel table tsv lat lon lng x y pins",
     action: "Convert to GeoJSON",
-    how: "Export a sheet as UTF-8 CSV. Check the column names detected from the first row, or select your own. Keep coordinates in decimal degrees. Each remaining column becomes a property, so identifiers such as 0012 keep their leading zeros.",
+    how: "Save your spreadsheet as a UTF-8 CSV. Check that the tool picked the right latitude and longitude columns. Use decimal degrees. If a column already contains GeoJSON shapes, select that column instead.",
     question: "Can I convert a Mapperoni export?",
     answer:
       "Yes. Unzip the export and choose a map_layer CSV. Its geometry_geojson column holds the complete shape for each row. You can also convert ordinary spreadsheets with separate longitude and latitude columns.",
@@ -194,11 +194,11 @@ export const catalog = {
     name: "GeoJSON to CSV converter",
     searchTitle: "GeoJSON to CSV Converter for Excel & Sheets",
     description:
-      "Open map features in Excel or Sheets with one row per feature, separate point coordinates and a column for the full geometry.",
+      "Open GeoJSON data in Excel or Google Sheets with one row per feature.",
     group: "convert",
     keywords: "attribute table spreadsheet excel properties lat lon",
     action: "Convert to CSV",
-    how: "Paste a geometry, Feature or FeatureCollection. The converter combines property names across features and writes nested values as JSON. Point features also get longitude and latitude columns.",
+    how: "Open a GeoJSON file or paste its contents. Each feature becomes a row and each property gets a column. If a property contains a list or another object, you’ll see JSON in that cell.",
     question: "What happens to lines and polygons?",
     answer:
       "Each shape stays in one geometry_geojson cell. Its longitude and latitude cells stay empty because a single position cannot represent the whole shape. Choose that geometry column when converting back to GeoJSON.",
@@ -208,12 +208,12 @@ export const catalog = {
     name: "CSV to KML converter",
     searchTitle: "CSV to KML Converter for Google Earth",
     description:
-      "Make Google Earth placemarks from a CSV or spreadsheet. Choose coordinates and a label column, then download a KML file.",
+      "Turn spreadsheet rows into named placemarks you can open in Google Earth.",
     group: "convert",
     keywords:
       "tsv excel google sheets points markers map locations pins latitude longitude",
     action: "Create KML",
-    how: "Save the sheet as a UTF-8 CSV. Choose your latitude and longitude columns in decimal degrees, then choose a field such as a site name for the placemark label. Open the KML in Google Earth and check a familiar location.",
+    how: "Save your spreadsheet as a UTF-8 CSV. Select the latitude and longitude columns, then choose the column you want to use for placemark names.",
     question: "What if I only have street addresses?",
     answer:
       "This converter uses coordinates. It doesn’t send addresses to a geocoding service. Add a latitude and longitude for each row, or choose a column containing complete GeoJSON geometries.",
@@ -223,12 +223,12 @@ export const catalog = {
     name: "KML to CSV converter",
     searchTitle: "KML to CSV Converter – Open KML & KMZ in Excel",
     description:
-      "Extract placemarks, coordinates and attributes from a Google Earth KML or KMZ file into a spreadsheet-ready CSV.",
+      "Bring Google Earth placemarks into a spreadsheet with their coordinates and descriptions.",
     group: "convert",
     keywords:
       "excel google sheets zip placemarks latitude longitude points lines polygon table",
     action: "Convert to CSV",
-    how: "Choose a KML or KMZ file or paste KML text. Check the row count and download the CSV. Each feature gets its own row, so multiple locations can share the same name.",
+    how: "Open a KML or KMZ file, or paste KML text. Each placemark gets its own row in the CSV, even if several have the same name.",
     question: "Where are the coordinates of a line or polygon?",
     answer:
       "The latitude and longitude columns are for single points. The geometry_geojson column stores the full shape for each feature, including every vertex in a line or polygon.",
@@ -243,7 +243,7 @@ export const catalog = {
     keywords:
       "batch latitude longitude easting northing grid excel utm csv epsg 4326 3857 degrees minutes seconds",
     action: "Convert coordinates",
-    how: "Choose a CSV with up to 50,000 rows, select the source format and check the columns. For WGS 84 UTM, enter a zone such as 10N or use separate zone and hemisphere columns. N and S stand for hemispheres. The output includes latitude_dd and longitude_dd for mapping.",
+    how: "Open a CSV with up to 50,000 rows. Choose the format your coordinates are in and match the columns. For UTM, use a zone like 10N or separate columns for the zone number and hemisphere.",
     question: "Why are some UTM or Web Mercator columns blank?",
     answer:
       "UTM covers 80° S to 84° N. Standard Web Mercator tiles reach about 85.05° north and south. If a point falls outside a grid, it keeps its decimal and DMS values in the output.",
@@ -257,7 +257,7 @@ export const catalog = {
     group: "convert",
     keywords: "google earth kmz zip polygons",
     action: "Convert to GeoJSON",
-    how: "Open a KML file or its compressed KMZ archive. Check the placemarks and attributes before downloading the result. Use the geometry viewer to spot a misplaced boundary or pin.",
+    how: "Open the KML or KMZ and compare the feature count with the number of placemarks you expected. You can open the result in the GeoJSON viewer before downloading it.",
     question: "Will the converter fetch linked files?",
     answer:
       "No. Conversion uses only the document you provide. Network links and external images stay unloaded. A GeoJSON layer describes features and cannot reproduce a Google Earth tour or a 3D scene.",
@@ -271,7 +271,7 @@ export const catalog = {
     group: "convert",
     keywords: "google earth placemarks",
     action: "Convert to KML",
-    how: "Use longitude and latitude in WGS 84. Give features a name property to label them in Google Earth, then convert and open the downloaded KML.",
+    how: "Use WGS 84 coordinates in longitude, latitude order. Download the KML and open it in Google Earth to see the points, paths and areas.",
     question: "How are feature attributes saved?",
     answer:
       "KML uses text for extended data. Numbers and structured values may come back as strings if you convert the KML again. Keep the original GeoJSON when the exact data types matter.",
@@ -281,11 +281,11 @@ export const catalog = {
     name: "Shapefile to GeoJSON converter",
     searchTitle: "Shapefile to GeoJSON Converter – SHP ZIP to WGS 84",
     description:
-      "Read a zipped Esri Shapefile and convert its shapes and attributes to GeoJSON in WGS 84.",
+      "Convert a zipped Shapefile to GeoJSON with longitude and latitude in WGS 84.",
     group: "convert",
     keywords: "shp prj dbf shx zip esri arcgis qgis",
     action: "Convert Shapefile",
-    how: "Place a single .shp and its matching .dbf, .prj, .shx and .cpg files in a ZIP. Use the same base name for each part. The projection file helps convert coordinates from a local grid to longitude and latitude.",
+    how: "Zip the .shp file with its companion files. Keep the original names together in one folder, for example roads.shp, roads.dbf and roads.prj. Include the .shx and .cpg files if you have them.",
     question: "Why does my Shapefile need companion files?",
     answer:
       "The .shp holds shapes, the .dbf contains attributes, the .prj describes coordinates and the .cpg identifies the text encoding. Without a .prj, only supply data you know is already in WGS 84 degrees.",
@@ -295,11 +295,11 @@ export const catalog = {
     name: "GeoJSON to Shapefile converter",
     searchTitle: "GeoJSON to Shapefile Converter – Download SHP ZIP",
     description:
-      "Download an Esri Shapefile ZIP with shapes, a shape index, a UTF-8 attribute table and WGS 84 projection files for QGIS or ArcGIS.",
+      "Convert a 2D GeoJSON layer to a Shapefile you can open in QGIS or ArcGIS.",
     group: "convert",
     keywords: "export shp dbf shx prj cpg zip arcgis esri qgis dbf dbase",
     action: "Create Shapefile",
-    how: "Choose a 2D GeoJSON layer of points, lines or polygons. Each Shapefile holds one geometry family, so export a separate file for each. Unzip the result and keep the .shp, .shx, .dbf, .prj and .cpg files together.",
+    how: "Use a layer with just points, just lines or just polygons. If yours contains several types, export each type separately. Keep all the files in the ZIP together when you unzip it.",
     question: "What happens to long property names?",
     answer:
       "Shapefile column names are limited to ten characters. Check the field mapping before downloading. When names change, the ZIP includes a copy of the mapping in fields.txt. If a value is too long to fit in the table, shorten it or remove that field and try again.",
@@ -317,7 +317,7 @@ export const catalog = {
     group: "convert",
     keywords: "gps walking hiking garmin strava elevation",
     action: "Convert to GeoJSON",
-    how: "Choose a GPX file from a GPS device or activity app. Recorded points along a track form a line, and individual waypoints become point features. Inspect the result before sharing a route.",
+    how: "Open the GPX file from your GPS device or activity app. The converter joins recorded track points into lines and keeps individual waypoints as separate points.",
     question: "Does a track reveal where I live?",
     answer:
       "A route may contain your first and last positions, times, and other identifying details. Removing properties alone leaves the shape intact. Review the coordinates before sharing a file.",
@@ -331,7 +331,7 @@ export const catalog = {
     group: "convert",
     keywords: "gps garmin hiking trail waypoint",
     action: "Convert to GPX",
-    how: "Choose GeoJSON with point or line features. Use the name property for readable labels and the third coordinate for elevation in meters. Review the GPX before importing it on your device.",
+    how: "Use points for waypoints and lines for tracks. Put labels in the name property. If you include elevation, it goes after longitude and latitude, in meters.",
     question: "Can GPX store a polygon?",
     answer:
       "GPX has no area feature. This tool reports polygons so you can remove them or explicitly turn the outlines into line features before converting. Keep a copy of the GeoJSON for the original attributes.",
@@ -341,11 +341,11 @@ export const catalog = {
     name: "TCX to GeoJSON converter",
     searchTitle: "TCX to GeoJSON Converter for Garmin GPS Tracks",
     description:
-      "Extract GPS tracks from Garmin Training Center XML activity files for use in a GIS or map viewer.",
+      "Turn the GPS track from a Garmin TCX activity into a GeoJSON line.",
     group: "convert",
     keywords: "garmin running cycling strava sports gps",
     action: "Extract tracks",
-    how: "Load the TCX export for an outdoor activity. Convert the recorded track positions to GeoJSON and inspect the line. Only workouts with geographic positions produce a route.",
+    how: "Open a TCX file from an activity recorded with GPS. The converter uses the recorded positions to draw the route.",
     question: "What about indoor or treadmill activities?",
     answer:
       "Exercise time and distance alone do not locate a track. If a file has no GPS positions, export an activity recorded with location enabled.",
@@ -359,7 +359,7 @@ export const catalog = {
     group: "convert",
     keywords: "ogc postgis geometry mysql sql well known text",
     action: "Convert WKT",
-    how: "Paste a geometry such as POINT (-73.9857 40.7484). For a batch, put one complete WKT geometry on each line. The first number is longitude, followed by latitude.",
+    how: "Paste one complete WKT shape per line. After converting, choose “Open in GeoJSON viewer” to see where the shapes land.",
     question: "Which coordinate system should I use?",
     answer:
       "Supply WGS 84 coordinates in degrees. An SRID of 4326 is accepted. If your coordinates are in a projected grid, transform them to EPSG:4326 in your source database first.",
@@ -373,7 +373,7 @@ export const catalog = {
     group: "convert",
     keywords: "well known text postgis sql geometry",
     action: "Convert to WKT",
-    how: "Enter a GeoJSON object, then copy the WKT or download it as a text file. Each line describes one geometry in longitude, latitude order. The order of features is preserved.",
+    how: "Open or paste GeoJSON. The result gives you one line of WKT per geometry in the same order as the original features. Copy the text straight into your query or download it.",
     question: "Does WKT include my attribute table?",
     answer:
       "WKT describes geometry only. Use the CSV converter to keep IDs and attributes alongside geometry, or retain the original GeoJSON for editing.",
@@ -383,11 +383,11 @@ export const catalog = {
     name: "TopoJSON to GeoJSON converter",
     searchTitle: "TopoJSON to GeoJSON Converter – Expand Map Layers",
     description:
-      "Expand shared TopoJSON arcs into GeoJSON features that you can inspect and use in other mapping tools.",
+      "Turn TopoJSON into individual GeoJSON features you can edit or display on a map.",
     group: "convert",
     keywords: "topology arcs d3 atlas topo json",
     action: "Expand topology",
-    how: "Open a Topology with geographic coordinates. The converter expands each named object into features, combines them in one collection and decodes any scale and translation in the topology.",
+    how: "Open a TopoJSON file that uses longitude and latitude. The converter applies the file’s scale and offset and puts all the named objects into one GeoJSON collection.",
     question: "Why is the new file larger?",
     answer:
       "TopoJSON can store a shared boundary once. GeoJSON writes the coordinates of that edge into each neighboring polygon, which makes the independent features easier to exchange.",
@@ -397,11 +397,11 @@ export const catalog = {
     name: "GeoJSON to TopoJSON converter",
     searchTitle: "GeoJSON to TopoJSON Converter for Web Maps",
     description:
-      "Build a topology from a GeoJSON layer and reuse shared boundary arcs for web maps and D3.",
+      "Save shared boundaries once in a TopoJSON file for a web map or D3 visualization.",
     group: "convert",
     keywords: "d3 topology arcs compress topo json",
     action: "Build topology",
-    how: "Load adjoining boundaries as one collection. The converter builds a Topology with a named object called layer. Coordinates stay in the original precision.",
+    how: "Put neighboring polygons in the same GeoJSON collection so the converter can find shared edges. In the TopoJSON file, look for an object called layer.",
     question: "Does this simplify the boundaries?",
     answer:
       "The conversion shares matching arcs without removing detail. For smaller files, try reducing the number of vertices first. Independent simplification can create small gaps between neighboring polygons.",
@@ -430,7 +430,7 @@ export const catalog = {
     keywords:
       "kmz viewer visualizer preview open google earth my maps keyhole markup language",
     action: "View on map",
-    how: "Drop a .kml or .kmz file up to 12 MB, or paste KML text and choose View on map. Select a shape to read its attributes. Search the table by name or value and select a row to zoom to that feature.",
+    how: "Drop a KML or KMZ file here or paste KML text. Choose “View on map”, then select a shape to see its details. To find a placemark by name, search the table.",
     question: "Can I open a KMZ without unzipping it?",
     answer:
       "Yes. A KMZ is a ZIP archive containing KML and sometimes images or other files. The viewer opens the KML in your browser. If there are several KML files, it uses doc.kml at the top level. To view another layer, extract that file and open it separately.",
@@ -445,7 +445,7 @@ export const catalog = {
     keywords:
       "render preview visualizer online map table maplibre gis png image",
     action: "View GeoJSON",
-    how: "Open a GeoJSON file or paste a feature. Pan and zoom the map, select a shape to inspect its fields or use the table to find a feature by value. Save a PNG when you need a quick illustration.",
+    how: "Open a file or paste GeoJSON. Click a shape to see its properties, or select a row in the table to zoom to that feature. Choose “Save PNG” to download the current view.",
     question: "Is the map private?",
     answer:
       "The default map uses bundled country outlines and sends no map requests. If you switch to Streets or Satellite, Mapbox receives your IP address and requests for the area in view. Your file stays in your browser. Return to Default to save a PNG.",
@@ -459,7 +459,7 @@ export const catalog = {
     group: "prepare",
     keywords: "lint prettier minify format check errors syntax rfc7946",
     action: "Validate GeoJSON",
-    how: "Paste a geometry, Feature or FeatureCollection. An error identifies the part to fix. Run the check again after editing. Choose compact output to remove whitespace or indented output for easier review.",
+    how: "Paste your GeoJSON and run the check. If there’s an error, edit the part it points to and try again. Choose indented output to read the file or compact output to save space.",
     question: "Does this prove a shape is topologically valid?",
     answer:
       "The checks cover structure, valid longitude and latitude ranges, minimum vertex counts and closed rings. They do not detect every self-intersection, overlapping hole or reversed coordinate pair.",
@@ -520,7 +520,7 @@ export const catalog = {
     keywords:
       "strip properties column remove delete cleanup privacy attributes",
     action: "Apply field selection",
-    how: "Load a layer and select the fields to keep. Clear the selection for a geometry-only copy. The tool builds a clean collection using only the selected properties, geometries and optional feature IDs.",
+    how: "Select the fields you want to share. To keep just the shapes, clear all the fields and leave out feature IDs too.",
     question: "Can field removal guarantee anonymity?",
     answer:
       "No. A coordinate or a route can identify someone on its own. Selected fields also keep their nested values. Inspect the new file carefully before sharing it.",
@@ -534,7 +534,7 @@ export const catalog = {
     group: "prepare",
     keywords: "merge vlookup lookup left join submission_id tab excel",
     action: "Join tables",
-    how: "Load the table to keep first, followed by a lookup table with one row per key. Select a column in each. To link a Mapperoni export, use a map layer first and form_responses.csv second, matching on submission_id.",
+    how: "Start with the table whose rows you want to keep. In the second table, each ID should appear only once. For a Mapperoni export, load the map layer first and form_responses.csv second. Select submission_id in both.",
     question: "What happens to unmatched rows?",
     answer:
       "A left join keeps every row of the first table. Missing matches get empty cells. Repeated lookup keys are reported so you can fix ambiguity before joining. Leading zeros in identifiers matter.",
@@ -610,9 +610,9 @@ export const catalog = {
     keywords:
       "haversine miles kilometers gps bearing calculator measure latitude longitude",
     how: "Enter latitude and longitude in decimal degrees for the two locations. Use a negative sign for west and south. The initial bearing tells you which direction to start along the shortest great-circle path.",
-    question: "Why does a driving route look longer?",
+    question: "Why is the driving distance longer?",
     answer:
-      "The calculation measures distance over a spherical Earth. Roads, terrain and turns are outside the calculation. Use a routing service for travel times and directions.",
+      "This measures the shortest path over a spherical Earth. A driving route follows roads and has to go around obstacles. Use a route planner for driving directions or travel times.",
     related: [
       "coordinate-converter",
       "radius-map-generator",
@@ -623,7 +623,7 @@ export const catalog = {
     name: "GeoJSON circle generator",
     searchTitle: "Radius Map Generator – Draw a GeoJSON Circle",
     description:
-      "Create a radius around a GPS position and download a polygon for a study area or distance buffer.",
+      "Draw a circle around a location and download the boundary as a GeoJSON polygon.",
     group: "coordinates",
     keywords: "circle polygon radius buffer kilometers miles ring",
     how: "Enter the center, choose a radius and unit, and set the number of segments. More segments make a smoother boundary and increase the file size. Save the polygon for use as a reference layer.",
@@ -663,7 +663,7 @@ export const catalog = {
     how: "Choose a zoom level and provide either a location or a tile address. Copy the tile coordinates or download the footprint to check which area is covered.",
     question: "How do XYZ and TMS differ?",
     answer:
-      "For the same Web Mercator grid, XYZ counts rows from the north and TMS counts from the south. At zoom z, subtract the row from 2 to the power of z minus one to switch conventions.",
+      "XYZ counts rows from the top of the map and TMS counts from the bottom. To convert in either direction, subtract the row number from the highest row number at that zoom level (2ᶻ − 1).",
     related: [
       "coordinate-converter",
       "map-scale-calculator",
@@ -725,13 +725,13 @@ export const catalog = {
     name: "Survey response rate calculator",
     searchTitle: "Survey Response Rate & Invitation Calculator",
     description:
-      "Calculate a completion rate for invited participants and plan how many invitations a future survey needs.",
+      "Calculate your survey response rate and estimate how many people to invite next time.",
     group: "surveys",
     keywords: "invitations recruitment survey participants completion target",
-    how: "Use eligible invitations as the denominator and completed responses as the numerator. Enter a target number of completed surveys to plan the outreach needed at the observed rate.",
+    how: "Enter how many eligible people you invited and how many finished the survey. Add a target to estimate how many invitations you’ll need next time.",
     question: "Can I use page views as invitations?",
     answer:
-      "Repeat visits and shared links can inflate a page-view count. Use unique eligible invitations for a closed survey. For an open survey, report what you measured, such as completions per survey start.",
+      "One person can visit the page several times. Count each person you invited once. If anyone could take the survey, you can report the percentage of people who started it and went on to finish.",
     related: [
       "sample-size-calculator",
       "margin-of-error-calculator",

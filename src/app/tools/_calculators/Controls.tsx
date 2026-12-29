@@ -244,8 +244,8 @@ export function LocationFields({
 export function PointHint() {
   return (
     <p>
-      Use decimal degrees, with negative values for south and west. Paste a
-      latitude, longitude pair into either field.
+      Enter decimal degrees or paste both numbers into either field, latitude
+      first. Use negative numbers for south and west.
     </p>
   );
 }

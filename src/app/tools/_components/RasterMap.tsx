@@ -408,8 +408,8 @@ export function RasterMap({
             </div>
             <p className="text-xs text-slate-600">
               {placement
-                ? "Drag to move the image or pull a corner to resize. Choose Pan map to navigate. Reset to view replaces your alignment."
-                : "Find a city or enter latitude, longitude. Zoom to your site and place the image over it."}
+                ? "Drag the image to move it or drag a corner to resize it. Choose “Pan map” to move the map underneath. “Reset to view” discards your adjustments."
+                : "Search for a city or enter latitude and longitude. Zoom in until you can see the area your image covers."}
             </p>
           </>
         )}
@@ -498,7 +498,7 @@ export function RasterMap({
               : crop
                 ? "Selected bounds (west, south, east, north) " +
                   crop.map((n) => n.toFixed(6)).join(", ")
-                : "Choose Draw crop to select an area."}
+                : "Choose “Draw crop”, then drag a rectangle over the area you want to keep."}
           </p>
         )}
       </div>

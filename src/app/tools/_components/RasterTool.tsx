@@ -259,14 +259,14 @@ export default function RasterTool({ slug }: { slug: string }) {
               : "Up to 20 million pixels total. "}
             {plain
               ? " Manual alignment is approximate."
-              : " Uses embedded georeferencing."}{" "}
+              : " The tool reads the location from the file."}{" "}
             Files stay in your browser.
           </p>
         )}
         {plain && header && (
           <p>
-            Manual alignment is approximate. Only your image is exported, at its
-            original opacity.
+            The opacity slider only affects the preview. Your download keeps the
+            image’s original transparency and leaves out the basemap.
           </p>
         )}
         {(plain || optimizer) && (
@@ -298,13 +298,14 @@ export default function RasterTool({ slug }: { slug: string }) {
                 }
               >
                 <option value="bilinear">Bilinear · imagery</option>
-                <option value="nearest">Nearest neighbour · categories</option>
+                <option value="nearest">Nearest neighbor · categories</option>
               </select>
             </label>
             <p>
-              British National Grid uses an approximate transform without OSTN15
-              grids. Irish Transverse Mercator assumes ETRS89 and WGS 84
-              coincide. Use desktop GIS for survey accuracy.
+              British National Grid coordinates are approximate because the
+              OSTN15 correction grid is unavailable. For Irish Transverse
+              Mercator, this tool treats ETRS89 and WGS 84 as equivalent. Use a
+              GIS with local corrections for survey work.
             </p>
           </>
         )}
@@ -340,7 +341,9 @@ export default function RasterTool({ slug }: { slug: string }) {
               />
               Include world &amp; projection files (ZIP)
             </label>
-            <p>The image alone loses its geographic placement.</p>
+            <p>
+              To open the image in the right place on a map, include both files.
+            </p>
           </>
         )}
         {slug === "geotiff-compressor" && (

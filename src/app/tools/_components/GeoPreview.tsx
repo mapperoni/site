@@ -266,7 +266,8 @@ function Preview({
                 ))}
               </div>
               <p className="mt-1 text-xs text-slate-600">
-                Select a shape to inspect it or a row to zoom in.
+                Select a shape to see its details, or select a table row to zoom
+                to it.
               </p>
             </div>
             <input

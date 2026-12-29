@@ -135,7 +135,7 @@ async function run({ files, options, task }: Job) {
       }
       if (pixels > 20_000_000 || bytes > 128 * 1024 ** 2)
         throw new Error(
-          "These images exceed the decoding budget. Choose smaller rasters totalling up to 20 million pixels and 128 MiB of samples.",
+          "Together these images are too large to open here. Use up to 20 million pixels and 128 MiB of decoded data in total.",
         );
       for (const file of files) rasters.push(await decode(file));
     }
@@ -162,7 +162,7 @@ async function run({ files, options, task }: Job) {
     preview: thumbnail(r),
     notice:
       slug === "geotiff-viewer"
-        ? "Showing image pixels only. This raster could not be placed on the map."
+        ? "You can still view the image, but we couldn’t place it on the map."
         : undefined,
   });
 }

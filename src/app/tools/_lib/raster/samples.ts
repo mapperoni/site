@@ -190,7 +190,7 @@ function offset(first: Raster, next: Raster) {
   const other = grid(next);
   if (epsg !== other.epsg)
     throw new Error(
-      "The CRS must match across inputs. Reproject onto a common grid first.",
+      "The images need the same coordinate reference system (CRS). Reproject them to a common grid first.",
     );
   if (
     first.bands !== next.bands ||
@@ -220,7 +220,7 @@ function offset(first: Raster, next: Raster) {
   }
   if (!aligned(x, Math.round(x)) || !aligned(y, Math.round(y)))
     throw new Error(
-      "The origins are off the shared pixel grid. Align the inputs to whole pixels in a GIS first.",
+      "The pixel edges don’t line up. Use your GIS to align the images to the same grid.",
     );
   return { x: Math.round(x), y: Math.round(y), next };
 }

@@ -122,8 +122,8 @@ export function DistanceCalculator() {
           </p>
           {(value.initial === null || value.final === null) && (
             <p>
-              A bearing can be undefined at a pole, at the same location or
-              between opposite points.
+              There’s no single bearing if the points coincide, lie directly
+              opposite each other or start at a pole.
             </p>
           )}
           <CalculationActions
@@ -219,8 +219,8 @@ export function RadiusGenerator() {
             ]}
           />
           <p>
-            Measurements use a spherical Earth. The exported boundary
-            approximates the circle with straight segments.
+            The radius follows the curve of a spherical Earth. The downloaded
+            polygon uses short straight lines to approximate the circle.
           </p>
           {value.feature.geometry.type === "MultiPolygon" && (
             <p>
