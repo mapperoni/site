@@ -16,19 +16,31 @@ import {
 } from "../../src/app/tools/_lib/conversions.ts";
 import { discover } from "../../src/app/tools/_lib/discovery.ts";
 import { execute } from "../../src/app/tools/_lib/engine.ts";
+import { faqs } from "../../src/app/tools/_lib/faqs.ts";
 import { destinations as handoffs } from "../../src/app/tools/_lib/handoff.ts";
-import { examples } from "../../src/app/tools/_lib/worked-examples.ts";
 import { inputDetails } from "../../src/app/tools/_lib/workspace.ts";
 
 const tools = slugs.map((slug) => ({ slug, ...guide(slug) }));
 const search = (query: string, category = "") =>
   discover(tools, groups, query, category);
 
-test("each tool is findable by title and has a distinct worked example", () => {
-  assert.equal(
-    new Set(slugs.map((slug) => examples[slug].title)).size,
-    slugs.length,
-  );
+test("each tool has distinct questions and a complete FAQ", () => {
+  assert.deepEqual(Object.keys(faqs).sort(), [...slugs].sort());
+  for (const slug of slugs) {
+    const entries = faqs[slug];
+    assert.ok(entries.length >= 3, slug);
+    assert.equal(
+      new Set(entries.map((entry) => entry.question)).size,
+      entries.length,
+      slug,
+    );
+    for (const entry of entries) {
+      assert.match(entry.question, /\?$/, slug);
+      assert.ok(entry.answer.trim(), slug);
+    }
+  }
+});
+test("each tool is findable by title", () => {
   for (const tool of tools)
     assert.equal(search(tool.name).matches[0]?.slug, tool.slug);
 });

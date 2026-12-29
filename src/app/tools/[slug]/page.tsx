@@ -1,6 +1,7 @@
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  ChevronDownIcon,
   LockClosedIcon,
 } from "@heroicons/react/20/solid";
 import type { Metadata } from "next";
@@ -22,7 +23,7 @@ import RasterTool from "../_components/RasterTool";
 import { SampleDownloads } from "../_components/SampleDownloads";
 import { catalog, groups, guide, isTool, slugs } from "../_lib/catalog";
 import { sources } from "../_lib/conversions";
-import { examples } from "../_lib/worked-examples";
+import { faqs } from "../_lib/faqs";
 import type { FileSlug } from "../_lib/workspace";
 import SurveyTool from "../_surveys/SurveyTool";
 
@@ -49,10 +50,9 @@ export async function generateMetadata({
 export default async function ToolPage({ params }: PageProps) {
   const { slug } = await params;
   if (!isTool(slug)) notFound();
-  const { name, description, group, related, how, question, answer } =
-    guide(slug);
+  const { name, description, group, related } = guide(slug);
   const source = sources.find((format) => slug === `${format}-to-geojson`);
-  const example = examples[slug];
+
   const url = `${site}/tools/${slug}`;
   return (
     <div className="tool-page mx-auto max-w-[100rem] px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
@@ -137,45 +137,31 @@ export default async function ToolPage({ params }: PageProps) {
       {group === "raster" && <RasterTool key={slug} slug={slug} />}
       {group === "coordinates" && <Calculators key={slug} slug={slug} />}
       {group === "surveys" && <SurveyTool key={slug} slug={slug} />}
-      <div className="mt-10 grid gap-x-9 gap-y-6 text-sm leading-6 text-slate-600 lg:grid-cols-3">
-        <section>
-          <h2 className="mb-2 font-display text-lg font-medium text-slate-900">
-            How it works
-          </h2>
-          <p>{how}</p>
-        </section>
-        <section>
-          <h2 className="mb-2 font-display text-lg font-medium text-slate-900">
-            {example.title}
-          </h2>
-          <p>{example.text}</p>
-          {isFileTool(slug) && <SampleDownloads slug={slug} />}
-        </section>
-        <section>
-          <h2 className="mb-2 font-display text-lg font-medium text-slate-900">
-            {question}
-          </h2>
-          <p>{answer}</p>
-        </section>
-      </div>
-      {slug === "kml-viewer" && (
-        <section className="mt-8 max-w-3xl text-sm leading-6 text-slate-600">
-          <h2 className="mb-2 font-display text-lg font-medium text-slate-900">
-            Why does my KML look different from Google Earth?
-          </h2>
-          <p>
-            This viewer shows points, paths and areas on a flat map. You’ll find
-            names, descriptions and other placemark details in the table. Use
-            Google Earth for tours, terrain and 3D models.
-          </p>
-          <p className="mt-3">
-            If the map is empty, your KML may just link to another file. Open
-            the KML in a text editor and look for a Placemark with coordinates.
-            For example, <code>-122.48327,37.77084</code> places the sample
-            picnic table in San Francisco.
-          </p>
-        </section>
-      )}
+      {isFileTool(slug) && <SampleDownloads slug={slug} />}
+      <section aria-labelledby="faq" className="mt-10">
+        <h2
+          id="faq"
+          className="mb-3 font-display text-xl font-semibold tracking-tight"
+        >
+          Frequently asked questions
+        </h2>
+        <div className="divide-y divide-base-300 rounded-2xl border border-base-300 bg-base-100">
+          {faqs[slug].map(({ question, answer }, index) => (
+            <details key={question} open={index === 0} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-4 font-semibold leading-6 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-6 [&::-webkit-details-marker]:hidden">
+                {question}
+                <ChevronDownIcon
+                  aria-hidden="true"
+                  className="size-5 shrink-0 group-open:rotate-180"
+                />
+              </summary>
+              <p className="max-w-prose px-4 pb-5 leading-7 text-base-content/80 sm:px-6">
+                {answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
       <section className="mt-10">
         <h2 className="mb-3 font-display text-xl font-medium tracking-tight text-slate-900">
           Related tools
