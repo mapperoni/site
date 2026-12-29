@@ -62,7 +62,7 @@ export const catalog = {
     group: "raster",
     keywords:
       "tif tiff jpg png jpeg georeference scanned map plan overlay rotate",
-    how: "Find the area on the map, zoom in and choose “Place image here”. Lower the opacity so you can see the map underneath. Drag the image to move it or pull a corner to resize it.",
+    how: "Find the area on the map, zoom in and choose “Place image here”. Lower the opacity so you can see the map underneath. Drag the image to move it or pull a corner to resize it. When it lines up, choose “Download GeoTIFF”.",
     question: "What if only part of the image lines up?",
     answer:
       "A scan can stretch or warp. Moving, rotating and resizing the whole image won’t fix that. If you need precise measurements, use a GIS with surveyed control points.",

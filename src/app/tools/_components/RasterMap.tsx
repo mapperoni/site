@@ -1,7 +1,24 @@
 "use client";
 
-import { MinusIcon, PlusIcon } from "@heroicons/react/20/solid";
-import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowPathIcon,
+  HandRaisedIcon,
+  LockClosedIcon,
+  LockOpenIcon,
+  MapPinIcon,
+  MinusIcon,
+  PlusIcon,
+  ScissorsIcon,
+  ViewfinderCircleIcon,
+} from "@heroicons/react/20/solid";
+import {
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { Collection } from "../_lib/geojson";
 import {
   mercator,
@@ -15,6 +32,7 @@ import MapCanvas, { type PreviewMap } from "./MapCanvas";
 import { PlaceSearch } from "./PlaceSearch";
 
 type Props = {
+  save?: ReactNode;
   preview: Preview;
   width: number;
   height: number;
@@ -125,6 +143,7 @@ function RasterLayer({
   select,
 }: LayerProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const handle = useRef<HTMLButtonElement>(null);
   const image = useMemo(() => bitmap(preview), [preview]);
   const [draft, setDraft] = useState<Bounds>();
   const selection = draft ?? crop;
@@ -162,6 +181,21 @@ function RasterLayer({
           width,
           height,
         );
+        // Only the image and its corner handles intercept gestures. Leave
+        // the rest of the map to the native pan and zoom handlers.
+        if (handle.current) {
+          const box = handle.current.style;
+          box.width = `${w + 24}px`;
+          box.height = `${h + 24}px`;
+          box.transform =
+            "translate(" +
+            (cx - w / 2 - 12) +
+            "px," +
+            (cy - h / 2 - 12) +
+            "px) rotate(" +
+            angle +
+            "rad)";
+        }
         context.translate(cx, cy);
         context.rotate(angle);
         context.drawImage(image, -w / 2, -h / 2, w, h);
@@ -216,7 +250,7 @@ function RasterLayer({
   ]);
 
   function pointer(event: PointerEvent<HTMLButtonElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect = (ref.current ?? event.currentTarget).getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 
@@ -290,13 +324,18 @@ function RasterLayer({
       {editing && (
         <button
           type="button"
+          ref={handle}
           tabIndex={-1}
           aria-label={
             placement
               ? "Drag image or resize at a corner"
               : "Draw crop rectangle"
           }
-          className={`absolute inset-0 touch-none ${placement ? "cursor-move" : "cursor-crosshair"}`}
+          className={
+            placement
+              ? "absolute left-0 top-0 touch-none cursor-move"
+              : "absolute inset-0 touch-none cursor-crosshair"
+          }
           onPointerDown={start}
           onPointerMove={(e) => move(e, false)}
           onPointerUp={(e) => move(e, true)}
@@ -310,7 +349,84 @@ function RasterLayer({
   );
 }
 
+function Adjustment({
+  name,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  change,
+  disabled = false,
+}: {
+  name: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  change: (v: number) => void;
+  disabled?: boolean;
+}) {
+  const [draft, setDraft] = useState<string>();
+  return (
+    <div className="grid grid-cols-[1fr_6.5rem] items-center gap-x-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_6.5rem] sm:gap-4">
+      <span className="font-medium">{name}</span>
+      <input
+        aria-label={name}
+        type="range"
+        className="max-sm:col-span-2 max-sm:row-start-2 h-10 w-full cursor-pointer accent-neutral disabled:opacity-50"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => {
+          setDraft(undefined);
+          change(e.target.valueAsNumber);
+        }}
+      />
+      <label className="input flex w-full items-center gap-1 px-2">
+        <input
+          aria-label={`${name} value`}
+          className="w-full text-right tabular-nums"
+          type="number"
+          min={min}
+          max={max}
+          step={step}
+          disabled={disabled}
+          value={draft ?? value}
+          onChange={(e) => {
+            const field = e.currentTarget;
+            setDraft(field.value);
+            if (field.value && field.validity.valid)
+              change(field.valueAsNumber);
+          }}
+          onBlur={(e) => {
+            const n = e.currentTarget.valueAsNumber;
+            if (Number.isFinite(n) && n !== value)
+              change(
+                Number(
+                  Math.min(
+                    max,
+                    Math.max(min, Math.round(n / step) * step),
+                  ).toFixed(2),
+                ),
+              );
+            setDraft(undefined);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+        />
+        <span>{unit}</span>
+      </label>
+    </div>
+  );
+}
+
 export function RasterMap({
+  save,
   preview,
   width,
   height,
@@ -393,34 +509,46 @@ export function RasterMap({
 
   function toolbar(map: PreviewMap) {
     return (
-      <div className="max-h-[40dvh] space-y-3 overflow-y-auto border-t border-slate-200 bg-white p-3 sm:px-4">
+      <div className="group-data-expanded/map:max-h-[45dvh] space-y-2 overflow-y-auto border-t border-slate-200 bg-white p-3 sm:px-4">
         {align && (
           <>
             <div className="flex flex-wrap items-start gap-2">
               <PlaceSearch map={map} />
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-neutral btn-outline"
                 onClick={() => center(map)}
               >
+                {placement ? (
+                  <ArrowPathIcon className="size-5" />
+                ) : (
+                  <MapPinIcon className="size-5" />
+                )}
                 {placement ? "Reset to view" : "Place image here"}
               </button>
             </div>
             <p className="text-xs text-slate-600">
               {placement
-                ? "Drag the image to move it or drag a corner to resize it. Choose “Pan map” to move the map underneath. “Reset to view” discards your adjustments."
+                ? editing
+                  ? "Drag the image to move it, a corner to resize it, or the map around it to pan."
+                  : "Image locked. Drag anywhere to pan the map."
                 : "Search for a city or enter latitude and longitude. Zoom in until you can see the area your image covers."}
             </p>
           </>
         )}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          {(placement || cropping) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
+          {cropping && (
             <button
               type="button"
               className="btn btn-sm"
               onClick={() => setEditing(!editing)}
             >
-              {editing ? "Pan map" : cropping ? "Draw crop" : "Adjust image"}
+              {editing ? (
+                <HandRaisedIcon className="size-4" />
+              ) : (
+                <ScissorsIcon className="size-4" />
+              )}
+              {editing ? "Pan map" : "Draw crop"}
             </button>
           )}
           {cropping && bounds && (
@@ -429,68 +557,74 @@ export function RasterMap({
               className="btn btn-sm"
               onClick={() => select(bounds)}
             >
+              <ViewfinderCircleIcon className="size-4" />
               Select all
             </button>
           )}
           {placement && (
-            <>
-              <div className="flex items-center gap-2">
-                Size
-                <button
-                  type="button"
-                  className="btn btn-sm btn-square"
-                  aria-label="Shrink image"
-                  onClick={() =>
-                    place({ ...placement, scale: placement.scale / 1.1 })
-                  }
-                >
-                  <MinusIcon className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-square"
-                  aria-label="Enlarge image"
-                  onClick={() =>
-                    place({ ...placement, scale: placement.scale * 1.1 })
-                  }
-                >
-                  <PlusIcon className="size-4" />
-                </button>
-              </div>
-              <label className="flex items-center gap-2">
-                Rotation
-                <input
-                  className="w-24 accent-emerald-700"
-                  type="range"
-                  min="-180"
-                  max="180"
-                  step="0.1"
-                  value={placement.angle}
-                  onChange={(e) =>
-                    place({ ...placement, angle: e.target.valueAsNumber })
-                  }
-                />
-                <span className="w-14 text-right tabular-nums">
-                  {placement.angle}°
-                </span>
-              </label>
-            </>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className="btn btn-neutral btn-outline"
+                onClick={() => setEditing(!editing)}
+              >
+                {editing ? (
+                  <LockClosedIcon className="size-5" />
+                ) : (
+                  <LockOpenIcon className="size-5" />
+                )}
+                {editing ? "Lock image" : "Unlock image"}
+              </button>
+              Size
+              <button
+                type="button"
+                disabled={!editing}
+                className="btn btn-square"
+                aria-label="Shrink image"
+                onClick={() =>
+                  place({ ...placement, scale: placement.scale / 1.1 })
+                }
+              >
+                <MinusIcon className="size-4" />
+              </button>
+              <button
+                type="button"
+                disabled={!editing}
+                className="btn btn-square"
+                aria-label="Enlarge image"
+                onClick={() =>
+                  place({ ...placement, scale: placement.scale * 1.1 })
+                }
+              >
+                <PlusIcon className="size-4" />
+              </button>
+            </div>
           )}
-          {(!align || placement) && (
-            <label className="flex items-center gap-2">
-              Opacity
-              <input
-                className="w-28 accent-emerald-700"
-                type="range"
-                min="0"
-                max="100"
-                value={opacity}
-                onChange={(e) => setOpacity(e.target.valueAsNumber)}
-              />
-              <span className="w-10 text-right tabular-nums">{opacity}%</span>
-            </label>
-          )}
+          {placement && save}
         </div>
+        {placement && (
+          <Adjustment
+            name="Rotation"
+            value={placement.angle}
+            min={-180}
+            max={180}
+            step={0.1}
+            unit="°"
+            disabled={!editing}
+            change={(angle) => place({ ...placement, angle })}
+          />
+        )}
+        {(!align || placement) && (
+          <Adjustment
+            name="Opacity"
+            value={opacity}
+            min={0}
+            max={100}
+            step={1}
+            unit="%"
+            change={setOpacity}
+          />
+        )}
         {cropping && (
           <p role="status" className="text-xs text-slate-600">
             {editing

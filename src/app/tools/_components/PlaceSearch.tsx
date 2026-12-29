@@ -1,3 +1,4 @@
+import { MagnifyingGlassIcon, MapPinIcon } from "@heroicons/react/20/solid";
 import { useEffect, useRef, useState } from "react";
 import type { Place } from "../_lib/raster/places-worker";
 import type { PreviewMap } from "./MapCanvas";
@@ -92,7 +93,13 @@ export function PlaceSearch({ map }: { map: PreviewMap }) {
             }
           }}
         />
-        <button type="button" className="btn" disabled={busy} onClick={search}>
+        <button
+          type="button"
+          className="btn btn-neutral btn-outline"
+          disabled={busy}
+          onClick={search}
+        >
+          <MagnifyingGlassIcon className="size-5" />
           Find
         </button>
       </div>
@@ -113,7 +120,7 @@ export function PlaceSearch({ map }: { map: PreviewMap }) {
                 className="w-full cursor-pointer px-3 py-2 text-left hover:bg-emerald-50"
                 onClick={() => go(p.center, 13, p.name)}
               >
-                {p.name}
+                <MapPinIcon className="inline size-4" /> {p.name}
               </button>
             </li>
           ))}

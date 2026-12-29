@@ -682,7 +682,7 @@ function InteractiveMap({
       data-expanded={expanded || undefined}
       className="map-stage group/map min-w-0 text-sm text-slate-700"
     >
-      <div className="map-surface relative bg-slate-100">
+      <div className="map-surface relative overflow-hidden bg-slate-100">
         <div ref={host} className="size-full" />
         {readyMap && raster?.layer(readyMap)}
         {token?.startsWith("pk.") && (

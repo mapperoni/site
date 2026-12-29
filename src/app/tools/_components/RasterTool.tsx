@@ -1,5 +1,9 @@
 "use client";
-import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
+import {
+  ArrowDownTrayIcon,
+  PhotoIcon,
+  XMarkIcon,
+} from "@heroicons/react/20/solid";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -24,7 +28,6 @@ const RasterMap = dynamic(
 );
 
 const actions: Record<string, string> = {
-  "image-georeferencer": "Create GeoTIFF",
   "geotiff-optimizer": "Optimize GeoTIFF",
   "geotiff-reprojector": "Reproject GeoTIFF",
   "geotiff-compressor": "Compress GeoTIFF",
@@ -159,6 +162,7 @@ export default function RasterTool({ slug }: { slug: string }) {
         if ("error" in data) setError(data.error);
         else if ("result" in data) {
           setResult(data.result);
+          if (plain) downloadBlob(data.result.blob, "image-georeferencer.tif");
           history.save(data.result.blob, `${slug}.${data.result.extension}`, {
             example,
           });
@@ -200,9 +204,10 @@ export default function RasterTool({ slug }: { slug: string }) {
           </h2>
           <button
             type="button"
-            className="btn btn-ghost btn-sm text-emerald-800"
+            className="btn btn-ghost btn-sm text-base-content"
             onClick={() => run("example", [])}
           >
+            <PhotoIcon className="size-4" />
             Use example
           </button>
         </div>
@@ -360,7 +365,7 @@ export default function RasterTool({ slug }: { slug: string }) {
           </p>
         )}
         {notice && <p className="text-amber-900">{notice}</p>}
-        {error && (
+        {error && !(plain && preview) && (
           <p
             role="alert"
             className="wrap-anywhere rounded-lg bg-rose-50 p-3 text-rose-900"
@@ -377,6 +382,7 @@ export default function RasterTool({ slug }: { slug: string }) {
               className="btn btn-ghost btn-sm"
               onClick={() => run("open", [])}
             >
+              <XMarkIcon className="size-4" />
               Cancel
             </button>
           </div>
@@ -386,14 +392,12 @@ export default function RasterTool({ slug }: { slug: string }) {
             type="button"
             className="btn btn-primary w-full"
             onClick={() => run("export")}
-            disabled={
-              (plain && !options.placement) || (cropper && !options.crop)
-            }
+            disabled={cropper && !options.crop}
           >
             {actions[slug]}
           </button>
         )}
-        {result && (
+        {!plain && result && (
           <div
             role="status"
             className="space-y-2 rounded-xl bg-emerald-50 p-3 text-emerald-950"
@@ -441,6 +445,36 @@ export default function RasterTool({ slug }: { slug: string }) {
       {preview && header && (
         <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs max-lg:row-start-2 lg:col-start-2 lg:row-span-3 lg:row-start-1">
           <RasterMap
+            save={
+              plain && (
+                <div className="grow space-y-1 sm:grow-0">
+                  <button
+                    type="button"
+                    className="btn btn-primary w-full"
+                    disabled={!!pending || !options.placement}
+                    onClick={() =>
+                      result
+                        ? downloadBlob(result.blob, filename)
+                        : run("export")
+                    }
+                  >
+                    <ArrowDownTrayIcon className="size-5" />
+                    {pending ? "Preparing GeoTIFF…" : "Download GeoTIFF"}
+                  </button>
+                  {error && (
+                    <p role="alert" className="text-error">
+                      {error}
+                    </p>
+                  )}
+                  {result && (
+                    <p role="status">
+                      {result.width} × {result.height} px ·{" "}
+                      {formatSize(result.blob.size)} {result.warnings.join(" ")}
+                    </p>
+                  )}
+                </div>
+              )
+            }
             preview={preview}
             width={header.width}
             height={header.height}
